@@ -77,11 +77,14 @@ installed (any version that supports `preventsChatReports`, 1.19.2-v1.11.0+):
 
 ## 5. Proxies
 
-* **Velocity:** `/ncr status` prints per-protection state; `/ncr reload`
+* **Velocity:** `/ncrp status` prints per-protection state; `/ncrp reload`
   re-reads `plugins/NoChatReports/config.yml`. Both work from console and from
   an in-game player.
 * **Bungee:** same commands; confirm `bungee.yml` is what BungeeCord loaded
   (`/glist` shows the plugin as `NoChatReports-Bungee`).
+* [ ] `/ncrp` on the proxy and `/ncr` on the backend both
+      respond when the plugin is installed on both sides — the proxy never
+      swallows the backend command.
 * [ ] Chat through proxy → backend arrives **unsigned** (check with the NCR
       client as in step 2).
 * [ ] Pong: proxy pings show `preventsChatReports` (step 1) even though the

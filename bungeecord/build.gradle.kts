@@ -25,6 +25,8 @@ tasks.processResources {
 
 dependencies {
     compileOnly("net.md-5:bungeecord-api:1.21-R0.3")
+    // native chat components for the clickable /ncrp feedback
+    compileOnly("net.md-5:bungeecord-chat:1.21-R0.3")
 
     implementation(project(":common"))
     implementation("com.github.retrooper:packetevents-bungeecord:${packetEventsVersion}") {

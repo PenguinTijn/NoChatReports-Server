@@ -24,6 +24,9 @@ tasks.processResources {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:26.3.build.246-stable")
+    // chat components for the compact, clickable /ncr feedback; provided at
+    // runtime by Spigot/Paper, kept out of the shaded jar on purpose
+    compileOnly("net.md-5:bungeecord-chat:1.21-R0.3")
 
     implementation(project(":common"))
     implementation("com.github.retrooper:packetevents-spigot:${packetEventsVersion}") {

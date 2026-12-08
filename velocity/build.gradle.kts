@@ -21,6 +21,8 @@ dependencies {
     compileOnly("org.slf4j:slf4j-api:2.0.17")
     compileOnly("com.google.inject:guice:7.0.0")
 
+    testImplementation("com.velocitypowered:velocity-api:4.3.1")
+
     implementation(project(":common"))
     implementation("com.github.retrooper:packetevents-velocity:${packetEventsVersion}") {
         exclude(module = "netty-all")
@@ -28,6 +30,10 @@ dependencies {
     implementation("com.google.code.gson:gson:2.15.0")
 
     annotationProcessor("com.velocitypowered:velocity-api:4.3.1")
+
+    testImplementation(platform("org.junit:junit-bom:5.14.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 tasks.jar {
@@ -58,4 +64,12 @@ tasks.shadowJar {
 
 tasks.build {
     dependsOn(tasks.shadowJar)
+}
+
+tasks.withType<Test>().configureEach {
+    useJUnitPlatform()
+    testLogging {
+        events("failed", "skipped")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
 }
