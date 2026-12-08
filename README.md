@@ -162,6 +162,18 @@ velocity/              Velocity plugin (/ncrp command, reflective Adventure brid
 * The ping patch is additive and idempotent: keys are only added or corrected,
   never removed, and other plugins' ping modifications survive.
 
+## License
+
+This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International**
+license (`CC BY-NC-SA 4.0`) — Copyright © 2026 PenguinTijn. See [`LICENSE`](LICENSE) for the full legal text
+and the [license deed](https://creativecommons.org/licenses/by-nc-sa/4.0/) for a human-readable summary:
+you may use, share and adapt this software with attribution, for **non-commercial** purposes, distributing
+adaptations under the same license.
+
+This license covers this project's source code and documentation only. The bundled third-party code keeps
+its own license; in particular the relocated PacketEvents copy remains under its original upstream terms,
+and the No-Chat-Reports docs referenced throughout this file belong to their authors.
+
 ## Credits
 
 * [No-Chat-Reports](https://github.com/Aizistral-Studios/No-Chat-Reports) by
