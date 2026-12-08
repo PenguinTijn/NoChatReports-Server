@@ -54,7 +54,6 @@ public final class NcrCommand implements CommandExecutor, TabCompleter {
                 }
                 plugin.reloadSettings(log);
                 sender.spigot().sendMessage(colored("Configuration reloaded.", ChatColor.GREEN));
-                sendStatus(sender);
             }
             default -> sender.spigot().sendMessage(error("Usage: /" + label + " <status|reload>"));
         }

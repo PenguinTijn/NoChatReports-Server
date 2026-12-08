@@ -34,7 +34,8 @@ public final class VelocityNcrCommand implements SimpleCommand {
     static final String CLICK_EVENT = String.join("", "net.", "kyori.adventure.text.event.ClickEvent");
     static final String CLICK_ACTION = String.join("", "net.", "kyori.adventure.text.event.ClickEvent$Action");
     static final String HOVER_EVENT = String.join("", "net.", "kyori.adventure.text.event.HoverEvent");
-    static final String HOVER_EVENT_SOURCE = String.join("", "net.", "kyori.adventure.text.HoverEventSource");
+    // adventure 5.x moved HoverEventSource out of net.kyori.adventure.text
+    static final String HOVER_EVENT_SOURCE = String.join("", "net.", "kyori.adventure.text.event.HoverEventSource");
 
     private static final String GITHUB_URL = "https://github.com/PenguinTijn";
     private static final String GITHUB_LABEL = "github.com/PenguinTijn";
@@ -60,7 +61,6 @@ public final class VelocityNcrCommand implements SimpleCommand {
         if (action.equals("reload")) {
             plugin.reloadSettings();
             send(invocation, "Configuration reloaded.", "AQUA");
-            sendStatus(invocation);
             return;
         }
         send(invocation, "Usage: ncrp <status|reload>", "RED");
@@ -79,6 +79,7 @@ public final class VelocityNcrCommand implements SimpleCommand {
         try {
             sendComponent(invocation, statusLine(), compactPlain);
         } catch (Throwable failure) {
+            logBridgeFailure(failure);
             sendPlain(invocation, compactPlain);
         }
         sendAuthorLine(invocation);
@@ -114,9 +115,22 @@ public final class VelocityNcrCommand implements SimpleCommand {
             HostMessages.hoverIfPossible(author, "Open " + GITHUB_LABEL);
             sendComponent(invocation, author, authorPlain);
         } catch (Throwable failure) {
+            logBridgeFailure(failure);
             sendPlain(invocation, authorPlain);
         }
     }
+
+    /** Reports the first bridge failure per session so chat falls back visibly, not silently. */
+    private void logBridgeFailure(Throwable failure) {
+        if (!bridgeFailureLogged) {
+            bridgeFailureLogged = true;
+            log.warn("Chat component bridge failed, falling back to plain text ("
+                    + failure.getClass().getSimpleName() + ": " + failure.getMessage()
+                    + "). Colors, links and hover may be missing until the adventure API drift is fixed.");
+        }
+    }
+
+    private volatile boolean bridgeFailureLogged;
 
     private String deviations() {
         java.util.List<String> deviations = new java.util.ArrayList<>();
@@ -228,12 +242,20 @@ public final class VelocityNcrCommand implements SimpleCommand {
 
         static void click(Object component, String url) throws Exception {
             Class<?> clickEvent = Class.forName(CLICK_EVENT);
-            Class<?> action = Class.forName(CLICK_ACTION);
-            Object openUrl = action.getField("OPEN_URL").get(null);
-            Object event = clickEvent
-                    .getMethod("clickEvent", action, String.class)
-                    .invoke(null, openUrl, url);
-            component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
+            try {
+                // adventure 5.x and up
+                Object event = clickEvent.getMethod("openUrl", String.class).invoke(null, url);
+                component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
+                return;
+            } catch (NoSuchMethodException legacyApi) {
+                // adventure 4.x: the generic factory with an action + string payload
+                Class<?> action = Class.forName(CLICK_ACTION);
+                Object openUrl = action.getField("OPEN_URL").get(null);
+                Object event = clickEvent
+                        .getMethod("clickEvent", action, String.class)
+                        .invoke(null, openUrl, url);
+                component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
+            }
         }
 
         /** Best effort: hover tooltips differ across adventure copies; never fatal. */

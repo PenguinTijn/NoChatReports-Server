@@ -41,7 +41,6 @@ public final class BungeeNcrCommand extends Command {
             case "reload" -> {
                 plugin.reloadSettings();
                 sender.sendMessage(colored("Configuration reloaded.", ChatColor.GREEN));
-                sendStatus(sender);
             }
             default -> sender.sendMessage(colored("Usage: ncrp <status|reload>", ChatColor.RED));
         }

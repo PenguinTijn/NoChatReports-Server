@@ -30,7 +30,8 @@ class HostCommandNamesTest {
         assertEquals("net.kyori.adventure.text.event.ClickEvent", VelocityNcrCommand.CLICK_EVENT);
         assertEquals("net.kyori.adventure.text.event.ClickEvent$Action", VelocityNcrCommand.CLICK_ACTION);
         assertEquals("net.kyori.adventure.text.event.HoverEvent", VelocityNcrCommand.HOVER_EVENT);
-        assertEquals("net.kyori.adventure.text.HoverEventSource", VelocityNcrCommand.HOVER_EVENT_SOURCE);
+        // adventure 5.x relocated HoverEventSource into the text.event package
+        assertEquals("net.kyori.adventure.text.event.HoverEventSource", VelocityNcrCommand.HOVER_EVENT_SOURCE);
     }
 
     @Test
