@@ -6,7 +6,11 @@ import net.md_5.bungee.api.plugin.Command;
 import nl.penguintijn.nochatreports.common.MiniConfig;
 
 /**
- * `/ncr <status|reload>` on the proxy.
+ * `/ncrp <status|reload>` on the proxy.
+ *
+ * <p>Named `ncrp` on purpose: proxy commands shadow same-named backend
+ * commands, so this leaves the server-side `/ncr` of the Bukkit edition
+ * reachable for backend admins.</p>
  */
 public final class BungeeNcrCommand extends Command {
 
@@ -15,7 +19,7 @@ public final class BungeeNcrCommand extends Command {
     private final nl.penguintijn.nochatreports.common.NcrLog log;
 
     public BungeeNcrCommand(BungeeNoChatReports plugin, MiniConfig config, nl.penguintijn.nochatreports.common.NcrLog log) {
-        super("ncr");
+        super("ncrp");
         this.plugin = plugin;
         this.config = config;
         this.log = log;
@@ -31,7 +35,7 @@ public final class BungeeNcrCommand extends Command {
                 sender.sendMessage(ChatColor.GREEN + "NoChatReports configuration reloaded:");
                 sendStatus(sender);
             }
-            default -> sender.sendMessage("Usage: ncr <status|reload>");
+            default -> sender.sendMessage("Usage: ncrp <status|reload>");
         }
     }
 
@@ -45,6 +49,6 @@ public final class BungeeNcrCommand extends Command {
                 ? "on, clients are not required to sign chat" : "off"));
         sender.sendMessage(ChatColor.AQUA + "- Packet engine: " + (plugin.isPacketEventsReady()
                 ? "PacketEvents initialized" : "unavailable (degraded mode)"));
-        sender.sendMessage(ChatColor.AQUA + "- Config: ncr reload re-reads plugins/NoChatReports/config.yml");
+        sender.sendMessage(ChatColor.AQUA + "- Config: ncrp reload re-reads plugins/NoChatReports/config.yml");
     }
 }

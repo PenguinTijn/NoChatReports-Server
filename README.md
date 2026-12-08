@@ -100,8 +100,15 @@ All options are booleans; unknown entries are ignored with a warning.
 
 | Command | Platforms | Description |
 |---|---|---|
-| `/ncr status` | all | Shows each protection state and the packet engine status. |
-| `/ncr reload` | all | Re-reads `config.yml` live; listeners pick it up immediately. |
+| `/ncr status` | server (Bukkit) | Shows each protection state and the packet engine status. |
+| `/ncr reload` | server (Bukkit) | Re-reads `config.yml` live; listeners pick it up immediately. |
+| `/ncrp status` | proxies (Bungee/Velocity) | Same output, from the proxy. |
+| `/ncrp reload` | proxies (Bungee/Velocity) | Re-reads `plugins/NoChatReports/config.yml` from the proxy. |
+
+The proxy command is deliberately named `ncrp`: a command registered on the
+proxy shadows same-named backend commands, so the distinct name lets both
+editions be used at once when the plugin is installed on the proxy **and** the
+backend server.
 
 *(The server command requires the `nochatreports.admin` permission, default: operators.)*
 
@@ -137,8 +144,8 @@ common/                platform-independent listeners + config (PacketEvents API
   listener/SignatureStripListener  player chat -> unsigned system chat, header drop
   listener/SecureProfileListener   enforcesSecureChat -> false on the login packet
 server/                Bukkit plugin (+ server.properties fix, /ncr command)
-bungeecord/            BungeeCord/Waterfall plugin (/ncr command)
-velocity/              Velocity plugin (/ncr command, reflective Adventure bridge)
+bungeecord/            BungeeCord/Waterfall plugin (/ncrp command)
+velocity/              Velocity plugin (/ncrp command, reflective Adventure bridge)
 ```
 
 ## Notes and limitations

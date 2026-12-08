@@ -84,7 +84,9 @@ public final class VelocityNoChatReports {
         }
 
         com.velocitypowered.api.command.CommandManager commands = proxy.getCommandManager();
-        com.velocitypowered.api.command.CommandMeta meta = commands.metaBuilder("ncr")
+        // `ncrp` (not `ncr`): proxy commands shadow same-named backend commands,
+        // so the backend edition of this plugin keeps `/ncr` untouched.
+        com.velocitypowered.api.command.CommandMeta meta = commands.metaBuilder("ncrp")
                 .plugin(this)
                 .build();
         commands.register(meta, new VelocityNcrCommand(this, config, log));
