@@ -23,8 +23,14 @@ class HostCommandNamesTest {
     @Test
     void resolvesToTheHostAdventureTypesWhenAssembled() {
         assertEquals("net.kyori.adventure.text.Component", VelocityNcrCommand.COMPONENT);
-        assertEquals("net.kyori.adventure.audience.Audience", VelocityNcrCommand.AUDIENCE);
         assertEquals("net.kyori.adventure.text.ComponentLike", VelocityNcrCommand.COMPONENT_LIKE);
+        assertEquals("net.kyori.adventure.audience.Audience", VelocityNcrCommand.AUDIENCE);
+        assertEquals("net.kyori.adventure.text.format.TextColor", VelocityNcrCommand.TEXT_COLOR);
+        assertEquals("net.kyori.adventure.text.format.NamedTextColor", VelocityNcrCommand.NAMED_TEXT_COLOR);
+        assertEquals("net.kyori.adventure.text.event.ClickEvent", VelocityNcrCommand.CLICK_EVENT);
+        assertEquals("net.kyori.adventure.text.event.ClickEvent$Action", VelocityNcrCommand.CLICK_ACTION);
+        assertEquals("net.kyori.adventure.text.event.HoverEvent", VelocityNcrCommand.HOVER_EVENT);
+        assertEquals("net.kyori.adventure.text.HoverEventSource", VelocityNcrCommand.HOVER_EVENT_SOURCE);
     }
 
     @Test

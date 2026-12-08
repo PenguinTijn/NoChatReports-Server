@@ -110,7 +110,7 @@ proxy shadows same-named backend commands, so the distinct name lets both
 editions be used at once when the plugin is installed on the proxy **and** the
 backend server.
 
-*(The server command requires the `nochatreports.admin` permission, default: operators.)*
+*(The server command requires the `nochatreports.admin` permission, default: operators. `status` prints one compact line (green `on` / red `OFF` per feature, deviations listed separately) plus a clickable author line linking to [github.com/PenguinTijn](https://github.com/PenguinTijn).)*
 
 ## Verifying
 
