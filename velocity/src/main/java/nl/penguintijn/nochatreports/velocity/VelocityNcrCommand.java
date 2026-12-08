@@ -91,16 +91,15 @@ public final class VelocityNcrCommand implements SimpleCommand {
 
     /** Colored compound status line, assembled reflectively. */
     private Object statusLine() throws Exception {
-        Object line = HostMessages.text("[NoChatReports] ");
-        HostMessages.color(line, "AQUA");
+        Object line = HostMessages.color(HostMessages.text("[NoChatReports] "), "AQUA");
         line = HostMessages.append(line, HostMessages.text(plugin.version() + " "));
         line = HostMessages.append(line, HostMessages.state("signatures", config.stripChatSignatures()));
-        line = HostMessages.append(line, HostMessages.text(" · "));
+        line = HostMessages.append(line, HostMessages.text(" · ", "GRAY"));
         line = HostMessages.append(line, HostMessages.state("ping", config.safeServerPing()));
-        line = HostMessages.append(line, HostMessages.text(" · "));
+        line = HostMessages.append(line, HostMessages.text(" · ", "GRAY"));
         line = HostMessages.append(line, HostMessages.state("profile", config.suppressSecureProfile()));
         if (!plugin.isPacketEventsReady()) {
-            line = HostMessages.append(line, HostMessages.text(" · "));
+            line = HostMessages.append(line, HostMessages.text(" · ", "GRAY"));
             line = HostMessages.append(line, HostMessages.state("engine", false));
         }
         return line;
@@ -110,9 +109,9 @@ public final class VelocityNcrCommand implements SimpleCommand {
         String authorPlain = "by PenguinTijn — " + GITHUB_LABEL;
         try {
             Object author = HostMessages.text(authorPlain);
-            HostMessages.color(author, "AQUA");
-            HostMessages.click(author, GITHUB_URL);
-            HostMessages.hoverIfPossible(author, "Open " + GITHUB_LABEL);
+            author = HostMessages.color(author, "AQUA");
+            author = HostMessages.click(author, GITHUB_URL);
+            author = HostMessages.hover(author, "Open " + GITHUB_LABEL);
             sendComponent(invocation, author, authorPlain);
         } catch (Throwable failure) {
             logBridgeFailure(failure);
@@ -215,19 +214,18 @@ public final class VelocityNcrCommand implements SimpleCommand {
             return component.getMethod("text", String.class).invoke(null, content);
         }
 
+        /** Colored copy — adventure components are immutable, so callers must use the return value. */
         static Object text(String content, String namedColor) throws Exception {
-            Object component = text(content);
-            color(component, namedColor);
-            return component;
+            return color(text(content), namedColor);
         }
 
-        /** Colors in place; adventure components are immutable and return copies. */
-        static void color(Object component, String namedColor) throws Exception {
+        /** Returns a colored copy of the component. */
+        static Object color(Object component, String namedColor) throws Exception {
             Class<?> textColor = Class.forName(TEXT_COLOR);
             Object color = Class.forName(NAMED_TEXT_COLOR)
                     .getField(namedColor.toUpperCase(java.util.Locale.ROOT))
                     .get(null);
-            component.getClass().getMethod("color", textColor).invoke(component, color);
+            return component.getClass().getMethod("color", textColor).invoke(component, color);
         }
 
         static Object state(String name, boolean on) throws Exception {
@@ -240,36 +238,35 @@ public final class VelocityNcrCommand implements SimpleCommand {
                     .invoke(base, child);
         }
 
-        static void click(Object component, String url) throws Exception {
+        /** Returns a copy with an open-url click event (5.x openUrl, 4.x action factory). */
+        static Object click(Object component, String url) throws Exception {
             Class<?> clickEvent = Class.forName(CLICK_EVENT);
             try {
-                // adventure 5.x and up
                 Object event = clickEvent.getMethod("openUrl", String.class).invoke(null, url);
-                component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
-                return;
+                return component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
             } catch (NoSuchMethodException legacyApi) {
-                // adventure 4.x: the generic factory with an action + string payload
                 Class<?> action = Class.forName(CLICK_ACTION);
                 Object openUrl = action.getField("OPEN_URL").get(null);
                 Object event = clickEvent
                         .getMethod("clickEvent", action, String.class)
                         .invoke(null, openUrl, url);
-                component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
+                return component.getClass().getMethod("clickEvent", clickEvent).invoke(component, event);
             }
         }
 
-        /** Best effort: hover tooltips differ across adventure copies; never fatal. */
-        static void hoverIfPossible(Object component, String hoverText) {
+        /** Best effort: returns a copy with a hover tooltip; unchanged component on failure. */
+        static Object hover(Object component, String hoverText) {
             try {
                 Class<?> hoverEvent = Class.forName(HOVER_EVENT);
                 Object event = hoverEvent
                         .getMethod("showText", Class.forName(COMPONENT))
                         .invoke(null, text(hoverText));
-                component.getClass()
+                return component.getClass()
                         .getMethod("hoverEvent", Class.forName(HOVER_EVENT_SOURCE))
                         .invoke(component, event);
             } catch (Throwable ignored) {
-                // no hover support on this adventure copy; the link still works
+                // no hover support on this adventure copy; the click and color still work
+                return component;
             }
         }
     }

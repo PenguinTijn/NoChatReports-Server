@@ -2,6 +2,7 @@ package nl.penguintijn.nochatreports.velocity;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -32,6 +33,20 @@ class HostCommandNamesTest {
         assertEquals("net.kyori.adventure.text.event.HoverEvent", VelocityNcrCommand.HOVER_EVENT);
         // adventure 5.x relocated HoverEventSource into the text.event package
         assertEquals("net.kyori.adventure.text.event.HoverEventSource", VelocityNcrCommand.HOVER_EVENT_SOURCE);
+    }
+
+    @Test
+    void componentStylingSurvivesTheImmutableAdventureApi() throws Exception {
+        // adventure components are immutable: color/click/hover return copies.
+        // discarding those copies (previously shipped) silently drops the styling.
+        Object green = VelocityNcrCommand.HostMessages.state("signatures", true);
+        String rendered = String.valueOf(green);
+        assertTrue(rendered.contains("✓"), rendered);
+        assertTrue(rendered.toLowerCase().contains("green"), rendered);
+
+        Object clicked = VelocityNcrCommand.HostMessages
+                .click(VelocityNcrCommand.HostMessages.text("link"), "https://github.com/PenguinTijn");
+        assertTrue(String.valueOf(clicked).contains("action=open_url"), String.valueOf(clicked));
     }
 
     @Test
