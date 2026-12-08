@@ -38,23 +38,18 @@ jobs:
       - name: Build and test
         run: ./gradlew --no-daemon build
 
-      - name: Upload NoChatReports-Bukkit
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoChatReports-Bukkit
-          path: server/build/libs/*.jar
+      - name: Stage release artifacts
+        run: |
+          mkdir -p staged
+          cp -f server/build/libs/*.jar staged/
+          cp -f bungeecord/build/libs/*.jar staged/
+          cp -f velocity/build/libs/*.jar staged/
 
-      - name: Upload NoChatReports-Bungee
+      - name: Upload jars
         uses: actions/upload-artifact@v4
         with:
-          name: NoChatReports-Bungee
-          path: bungeecord/build/libs/*.jar
-
-      - name: Upload NoChatReports-Velocity
-        uses: actions/upload-artifact@v4
-        with:
-          name: NoChatReports-Velocity
-          path: velocity/build/libs/*.jar
+          name: NoChatReports-jars
+          path: staged/*.jar
 
   release:
     name: Release (v* tags)
@@ -77,14 +72,23 @@ jobs:
           fi
           echo "Tag ${tag} matches the Gradle project version."
 
-      - name: Download build artifacts
+      - name: Download jars
         uses: actions/download-artifact@v4
         with:
+          name: NoChatReports-jars
           path: dist
-          merge-multiple: true
+
+      - name: Verify the release artifacts exist
+        run: |
+          ls -la dist/
+          count="$(find dist -name 'NoChatReports-*.jar' | wc -l)"
+          if [ "$count" -lt 3 ]; then
+            echo "::error::Expected 3 jars in dist/, found ${count}."
+            exit 1
+          fi
 
       - name: Create the GitHub release with the jars
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: dist/*.jar
           generate_release_notes: true
