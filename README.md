@@ -22,7 +22,7 @@ One build produces three drop-in jars:
 |---|---|---|
 | `server/build/libs/NoChatReports-Bukkit-0.1.0.jar` | Bukkit, Spigot, Paper, Purpur, Folia | 25+ (runtime) |
 | `bungeecord/build/libs/NoChatReports-Bungee-0.1.0.jar` | BungeeCord, Waterfall | 21+ (runtime) |
-| `velocity/build/libs/NoChatReports-Velocity-0.1.0.jar` | Velocity 3.x / 4.x | 25+ (runtime) |
+| `velocity/build/libs/NoChatReports-Velocity-0.1.0.jar` | Velocity **4.0+** (tested 4.0.0, 4.1.1, 4.2.0, 4.3.0, 4.3.1) | 25+ (runtime) |
 
 Only **one side** is required: running it on the backend server is enough; running
 it on a proxy is enough even for vanilla backends. Running it on both is fully
