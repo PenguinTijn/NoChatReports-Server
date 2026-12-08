@@ -88,7 +88,7 @@ public final class NcrCommand implements CommandExecutor, TabCompleter {
     }
 
     private TextComponent state(String name, boolean on) {
-        return colored(name + (on ? " on" : " OFF"), on ? ChatColor.GREEN : ChatColor.RED);
+        return colored(name + (on ? " ✓" : " ✗"), on ? ChatColor.GREEN : ChatColor.RED);
     }
 
     private static TextComponent colored(String text, ChatColor color) {

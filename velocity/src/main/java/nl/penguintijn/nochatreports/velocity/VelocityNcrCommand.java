@@ -231,7 +231,7 @@ public final class VelocityNcrCommand implements SimpleCommand {
         }
 
         static Object state(String name, boolean on) throws Exception {
-            return text(name + (on ? " on" : " OFF"), on ? "GREEN" : "RED");
+            return text(name + (on ? " ✓" : " ✗"), on ? "GREEN" : "RED");
         }
 
         static Object append(Object base, Object child) throws Exception {
