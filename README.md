@@ -22,7 +22,7 @@ One build produces three drop-in jars:
 |---|---|---|
 | `server/build/libs/NoChatReports-Bukkit-0.1.0.jar` | Bukkit, Spigot, Paper, Purpur, Folia | 25+ (runtime) |
 | `bungeecord/build/libs/NoChatReports-Bungee-0.1.0.jar` | BungeeCord, Waterfall | 21+ (runtime) |
-| `velocity/build/libs/NoChatReports-Velocity-0.1.0.jar` | Velocity 3.x / 4.x | 25+ (runtime) |
+| `velocity/build/libs/NoChatReports-Velocity-0.1.0.jar` | Velocity **4.0+** (tested 4.0.0, 4.1.1, 4.2.0, 4.3.0, 4.3.1) | 25+ (runtime) |
 
 Only **one side** is required: running it on the backend server is enough; running
 it on a proxy is enough even for vanilla backends. Running it on both is fully
@@ -161,6 +161,18 @@ velocity/              Velocity plugin (/ncrp command, reflective Adventure brid
   they arrive as system/disguised chat and are simply passed through.
 * The ping patch is additive and idempotent: keys are only added or corrected,
   never removed, and other plugins' ping modifications survive.
+
+## License
+
+This project is licensed under the **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International**
+license (`CC BY-NC-SA 4.0`) — Copyright © 2026 PenguinTijn. See [`LICENSE`](LICENSE) for the full legal text
+and the [license deed](https://creativecommons.org/licenses/by-nc-sa/4.0/) for a human-readable summary:
+you may use, share and adapt this software with attribution, for **non-commercial** purposes, distributing
+adaptations under the same license.
+
+This license covers this project's source code and documentation only. The bundled third-party code keeps
+its own license; in particular the relocated PacketEvents copy remains under its original upstream terms,
+and the No-Chat-Reports docs referenced throughout this file belong to their authors.
 
 ## Credits
 
