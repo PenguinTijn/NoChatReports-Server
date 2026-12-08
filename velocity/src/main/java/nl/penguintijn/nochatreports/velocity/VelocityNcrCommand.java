@@ -60,10 +60,10 @@ public final class VelocityNcrCommand implements SimpleCommand {
         }
         if (action.equals("reload")) {
             plugin.reloadSettings();
-            send(invocation, "Configuration reloaded.", "AQUA");
+            send(invocation, "Configuration reloaded.", "GREEN");
             return;
         }
-        send(invocation, "Usage: ncrp <status|reload>", "RED");
+        send(invocation, "Usage: /ncrp <status|reload>", "RED");
     }
 
     @Override
@@ -92,26 +92,31 @@ public final class VelocityNcrCommand implements SimpleCommand {
     /** Colored compound status line, assembled reflectively. */
     private Object statusLine() throws Exception {
         Object line = HostMessages.color(HostMessages.text("[NoChatReports] "), "AQUA");
-        line = HostMessages.append(line, HostMessages.text(plugin.version() + " "));
+        line = HostMessages.append(line, HostMessages.text(plugin.version() + " ", "WHITE"));
+        line = HostMessages.append(line, HostMessages.text("· ", "GRAY"));
         line = HostMessages.append(line, HostMessages.state("signatures", config.stripChatSignatures()));
-        line = HostMessages.append(line, HostMessages.text(" · ", "GRAY"));
+        line = HostMessages.append(line, HostMessages.text("· ", "GRAY"));
         line = HostMessages.append(line, HostMessages.state("ping", config.safeServerPing()));
-        line = HostMessages.append(line, HostMessages.text(" · ", "GRAY"));
+        line = HostMessages.append(line, HostMessages.text("· ", "GRAY"));
         line = HostMessages.append(line, HostMessages.state("profile", config.suppressSecureProfile()));
         if (!plugin.isPacketEventsReady()) {
-            line = HostMessages.append(line, HostMessages.text(" · ", "GRAY"));
+            line = HostMessages.append(line, HostMessages.text("· ", "GRAY"));
             line = HostMessages.append(line, HostMessages.state("engine", false));
         }
         return line;
     }
 
     private void sendAuthorLine(Invocation invocation) {
-        String authorPlain = "by PenguinTijn — " + GITHUB_LABEL;
+        String authorPlain = "by PenguinTijn — github.com/PenguinTijn";
+        String authorHover = "Open " + GITHUB_LABEL;
         try {
-            Object author = HostMessages.text(authorPlain);
-            author = HostMessages.color(author, "AQUA");
-            author = HostMessages.click(author, GITHUB_URL);
-            author = HostMessages.hover(author, "Open " + GITHUB_LABEL);
+            Object by = HostMessages.color(HostMessages.linkWithHover(HostMessages.text("by "), GITHUB_URL, authorHover), "GRAY");
+            Object name = HostMessages.color(HostMessages.linkWithHover(HostMessages.text("PenguinTijn"), GITHUB_URL, authorHover), "AQUA");
+            Object dash = HostMessages.color(HostMessages.linkWithHover(HostMessages.text(" — "), GITHUB_URL, authorHover), "DARK_GRAY");
+            Object url = HostMessages.color(HostMessages.linkWithHover(HostMessages.text(GITHUB_LABEL), GITHUB_URL, authorHover), "YELLOW");
+            Object author = HostMessages.append(by, name);
+            author = HostMessages.append(author, dash);
+            author = HostMessages.append(author, url);
             sendComponent(invocation, author, authorPlain);
         } catch (Throwable failure) {
             logBridgeFailure(failure);
@@ -228,9 +233,9 @@ public final class VelocityNcrCommand implements SimpleCommand {
             return component.getClass().getMethod("color", textColor).invoke(component, color);
         }
 
-        static Object state(String name, boolean on) throws Exception {
-            return text(name + (on ? " ✓" : " ✗"), on ? "GREEN" : "RED");
-        }
+    static Object state(String name, boolean on) throws Exception {
+        return text(name + (on ? " ✓ " : " ✗ "), on ? "GREEN" : "RED");
+    }
 
         static Object append(Object base, Object child) throws Exception {
             return base.getClass()
@@ -268,6 +273,11 @@ public final class VelocityNcrCommand implements SimpleCommand {
                 // no hover support on this adventure copy; the click and color still work
                 return component;
             }
+        }
+
+        /** Makes the component clickable (open url) with a hover tooltip; returns the styled copy. */
+        static Object linkWithHover(Object component, String url, String hoverText) throws Exception {
+            return click(hover(component, hoverText), url);
         }
     }
 }

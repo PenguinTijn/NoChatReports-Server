@@ -69,7 +69,7 @@ public final class BungeeNcrCommand extends Command {
     }
 
     private TextComponent state(String name, boolean on) {
-        return colored(name + (on ? " ✓" : " ✗"), on ? ChatColor.GREEN : ChatColor.RED);
+        return colored(name + (on ? " ✓ " : " ✗ "), on ? ChatColor.GREEN : ChatColor.RED);
     }
 
     private static TextComponent colored(String text, ChatColor color) {
@@ -78,13 +78,22 @@ public final class BungeeNcrCommand extends Command {
         return component;
     }
 
-    /** aqua, clickable, hover: Open github.com/PenguinTijn */
+    /** light gray "by", aqua name, dark gray dash, yellow URL — whole line clickable with a hover tooltip */
     private TextComponent authorLine() {
-        TextComponent author = new TextComponent("by PenguinTijn — " + GITHUB_LABEL);
-        author.setColor(ChatColor.AQUA);
-        author.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, GITHUB_URL));
-        author.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("Open " + GITHUB_LABEL)));
-        return author;
+        TextComponent line = new TextComponent("");
+        line.addExtra(authorPart("by ", ChatColor.GRAY));
+        line.addExtra(authorPart("PenguinTijn", ChatColor.AQUA));
+        line.addExtra(authorPart(" — ", ChatColor.DARK_GRAY));
+        line.addExtra(authorPart(GITHUB_LABEL, ChatColor.YELLOW));
+        return line;
+    }
+
+    private TextComponent authorPart(String text, ChatColor color) {
+        TextComponent part = new TextComponent(text);
+        part.setColor(color);
+        part.setClickEvent(new ClickEvent(ClickEvent.Action.OPEN_URL, GITHUB_URL));
+        part.setHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, new Text("Open " + GITHUB_LABEL)));
+        return part;
     }
 
     private java.util.List<String> deviations() {
