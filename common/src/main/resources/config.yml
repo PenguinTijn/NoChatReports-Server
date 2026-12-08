@@ -1,0 +1,27 @@
+# NoChatReports
+# Protects player chat from the vanilla chat reporting system and advertises
+# a report-safe server to No-Chat-Reports clients (MC 1.19.1 and above).
+# Everything is a boolean; unknown entries are ignored.
+
+# Adds "preventsChatReports": true to the server list ping, which makes
+# No-Chat-Reports clients show the "Safe Server" icon in the multiplayer
+# menu and a "Secure" status in the chat screen.
+safe-server-ping: true
+
+# Removes chat signatures before messages are relayed. Signed player messages
+# are re-sent as unsigned (system) messages, which makes them unreportable
+# while keeping the message text and formatting intact.
+strip-chat-signatures: true
+
+# Tells clients that the server does not require signed messages. This is the
+# second requirement for a "Safe Server" status in No-Chat-Reports. On servers
+# this also patches enforce-secure-profile (see fix-server-properties).
+suppress-secure-profile: true
+
+# (Server plugin only) patches enforce-secure-profile=false in
+# server.properties (a backup is written as server.properties.ncr-backup) and
+# tries to apply it to the running instance as well.
+fix-server-properties: true
+
+# Logs every stripped message and patched ping response.
+verbose: false
