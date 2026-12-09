@@ -85,7 +85,7 @@ jobs:
           HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
 
       - name: Release to Hangar (Velocity)
-        if: vars.HANGAR_PROJECT != '' && contains(vars.LOADERS, 'velocity')
+        if: vars.HANGAR_PROJECT != '' && vars.VELOCITY_VERSIONS && contains(vars.LOADERS, 'velocity')
         uses: HSGamer/MCReleaser@master
         with:
           files: velocity/build/libs/NoChatReports-Velocity-*.jar
@@ -99,11 +99,11 @@ jobs:
           HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
           HANGAR_PLATFORM: velocity
           HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
-          HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+          HANGAR_GAME_VERSIONS: ${{ vars.VELOCITY_VERSIONS }}
 
       # Only runs when bungeecord is listed in LOADERS.
       - name: Release to Hangar (Waterfall)
-        if: vars.HANGAR_PROJECT != '' && contains(vars.LOADERS, 'bungeecord')
+        if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS != '' && contains(vars.LOADERS, 'bungeecord')
         uses: HSGamer/MCReleaser@master
         with:
           files: bungeecord/build/libs/NoChatReports-Bungee-*.jar
@@ -117,7 +117,7 @@ jobs:
           HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
           HANGAR_PLATFORM: waterfall
           HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
-          HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+          HANGAR_GAME_VERSIONS: ${{ vars.WATERFALL_VERSIONS }}
 
       - name: Release to CurseForge
         if: vars.CURSEFORGE_PROJECT != ''
