@@ -1,0 +1,135 @@
+name: Publish
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish artifacts to the stores
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          validate-wrappers: true
+
+      - name: Build
+        run: ./gradlew --no-daemon build
+
+      - name: Determine the release version (tag on tag pushes, Gradle version otherwise)
+        run: |
+          case "${GITHUB_REF}" in
+            refs/tags/v*)
+              echo "RELEASE_VERSION=${GITHUB_REF#refs/tags/v}" >> "${GITHUB_ENV}"
+              ;;
+            *)
+              gradle_version="$(grep -o 'version = "[^"]*"' build.gradle.kts | head -1 | cut -d'"' -f2)"
+              echo "RELEASE_VERSION=${gradle_version}" >> "${GITHUB_ENV}"
+              ;;
+          esac
+
+      # Modrinth: one version carrying all three platform jars.
+      # LOADERS decides the loader list; an empty value skips publication.
+      - name: Release to Modrinth
+        if: vars.MODRINTH_PROJECT != '' && vars.LOADERS != ''
+        uses: HSGamer/MCReleaser@master
+        with:
+          files: |
+            server/build/libs/NoChatReports-Bukkit-*.jar
+            bungeecord/build/libs/NoChatReports-Bungee-*.jar
+            velocity/build/libs/NoChatReports-Velocity-*.jar
+          platforms: modrinth
+        env:
+          NAME: NoChatReports-Server
+          VERSION: ${{ env.RELEASE_VERSION }}
+          DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+          ANNOUNCE_MISSING_KEY: "true"
+          MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+          MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT }}
+          MODRINTH_LOADERS: ${{ vars.LOADERS }}
+
+      # Hangar: one project serves all platforms; LOADERS gates which
+      # platforms are actually published (paper / velocity / bungeecord).
+      - name: Release to Hangar (Paper)
+        if: vars.HANGAR_PROJECT != '' && contains(vars.LOADERS, 'paper')
+        uses: HSGamer/MCReleaser@master
+        with:
+          files: server/build/libs/NoChatReports-Bukkit-*.jar
+          platforms: hangar
+        env:
+          NAME: NoChatReports-Server
+          VERSION: ${{ env.RELEASE_VERSION }}
+          DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          ANNOUNCE_MISSING_KEY: "true"
+          HANGAR_KEY: ${{ secrets.HANGAR_KEY }}
+          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
+          HANGAR_PLATFORM: paper
+          HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
+          HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+
+      - name: Release to Hangar (Velocity)
+        if: vars.HANGAR_PROJECT != '' && contains(vars.LOADERS, 'velocity')
+        uses: HSGamer/MCReleaser@master
+        with:
+          files: velocity/build/libs/NoChatReports-Velocity-*.jar
+          platforms: hangar
+        env:
+          NAME: NoChatReports-Server
+          VERSION: ${{ env.RELEASE_VERSION }}
+          DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          ANNOUNCE_MISSING_KEY: "true"
+          HANGAR_KEY: ${{ secrets.HANGAR_KEY }}
+          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
+          HANGAR_PLATFORM: velocity
+          HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
+          HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+
+      # Only runs when bungeecord is listed in LOADERS.
+      - name: Release to Hangar (Waterfall)
+        if: vars.HANGAR_PROJECT != '' && contains(vars.LOADERS, 'bungeecord')
+        uses: HSGamer/MCReleaser@master
+        with:
+          files: bungeecord/build/libs/NoChatReports-Bungee-*.jar
+          platforms: hangar
+        env:
+          NAME: NoChatReports-Server
+          VERSION: ${{ env.RELEASE_VERSION }}
+          DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          ANNOUNCE_MISSING_KEY: "true"
+          HANGAR_KEY: ${{ secrets.HANGAR_KEY }}
+          HANGAR_PROJECT: ${{ vars.HANGAR_PROJECT }}
+          HANGAR_PLATFORM: waterfall
+          HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
+          HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+
+      - name: Release to CurseForge
+        if: vars.CURSEFORGE_PROJECT != ''
+        uses: HSGamer/MCReleaser@master
+        with:
+          files: server/build/libs/NoChatReports-Bukkit-*.jar
+          platforms: curseforge
+        env:
+          NAME: NoChatReports-Server
+          VERSION: ${{ env.RELEASE_VERSION }}
+          DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          ANNOUNCE_MISSING_KEY: "true"
+          CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
+          CURSEFORGE_PROJECT: ${{ vars.CURSEFORGE_PROJECT }}
+          CURSEFORGE_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
+          CURSEFORGE_MOD_LOADERS: ${{ vars.LOADERS }}

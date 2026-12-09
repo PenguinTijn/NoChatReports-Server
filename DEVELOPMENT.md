@@ -167,6 +167,37 @@ Release procedure:
 3. Check the Actions run — the release should contain all three jars.
 4. Copy the new jars into `/mnt/flarenet-template` (see below) and restart the services.
 
+## Store publishing (MCReleaser)
+
+Tag pushes (`v*`) and manual dispatches run `.github/workflows/publish.yml`: it builds all
+jars and publishes them with [MCReleaser](https://github.com/HSGamer/MCReleaser) to
+**Modrinth, Hangar and CurseForge**. All identifiers are driven by repository **variables**
+(`vars.*`, Gitea: *Settings → Actions → Variables*); each step skips itself when its
+variable is unset. `LOADERS` is the master switch that additionally gates the Hangar
+platforms.
+
+| Variable | Used by | Notes |
+|---|---|---|
+| `GAME_VERSIONS` | all stores | Space-separated MC versions the artifacts support; keep it current with each MC drop. |
+| `LOADERS` | all stores | Comma-separated, lowercase Modrinth loader slugs, e.g. `paper,spigot,purpur,folia,velocity`. Also gates the Hangar steps: `paper` → Paper, `velocity` → Velocity, `bungeecord` → Waterfall. Removing a loader trims the Modrinth version *and* skips the matching Hangar step. |
+| `DESCRIPTION` | all stores | Release description; falls back to a generic line. |
+| `MODRINTH_PROJECT` | Modrinth | Project slug. The step needs `MODRINTH_PROJECT` *and* a non-empty `LOADERS`. |
+| `HANGAR_PROJECT` | Hangar | A single Hangar project serving multiple platforms; per-platform steps run per the gate table above. |
+| `HANGAR_CHANNEL` | Hangar | Defaults to `Release`. |
+| `CURSEFORGE_PROJECT` | CurseForge | Numeric project id (CurseForge's API needs the id, not the slug). |
+
+Secrets (Actions → secrets): `MODRINTH_TOKEN`, `HANGAR_KEY`, `CURSEFORGE_TOKEN`, optional
+`DISCORD_URL` for the publish announcement. `ANNOUNCE_MISSING_KEY=true` makes the run
+announce anything missing instead of failing silently.
+
+Behavior notes:
+
+- On a `v*` tag the version matches the tag; manual dispatches fall back to the Gradle
+  `version` — use manual dispatches to test the pipeline without cutting a real release.
+- The GitHub-release platform is deliberately not used by MCReleaser (`platforms:` is
+  pinned per step); Gitea releases stay owned by the `build.yml` release flow.
+- SpigotMC stays a manual publish step (MCReleaser has no SpigotMC module).
+
 ## Deploying to the FlareNet cluster
 
 ```bash
