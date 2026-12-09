@@ -187,15 +187,15 @@ Tag pushes (`v*`) and manual dispatches run `.github/workflows/publish.yml`: it 
 jars and publishes them with [MCReleaser](https://github.com/HSGamer/MCReleaser) to
 **Modrinth, Hangar and CurseForge**. All identifiers are driven by repository **variables**
 (`vars.*`, Gitea: *Settings → Actions → Variables*); each step skips itself when its
-variable is unset. `LOADERS` is the master switch that additionally gates the Hangar
+variable is unset. `MOD_LOADERS` is the master switch that additionally gates the Hangar
 platforms.
 
 | Variable | Used by | Notes |
 |---|---|---|
 | `GAME_VERSIONS` | all stores | Space-separated MC versions the artifacts support; keep it current with each MC drop. |
-| `LOADERS` | all stores | Comma-separated, lowercase Modrinth loader slugs, e.g. `paper,spigot,purpur,folia,velocity`. Also gates the Hangar steps: `paper` → Paper, `velocity` → Velocity, `bungeecord` → Waterfall. Removing a loader trims the Modrinth version *and* skips the matching Hangar step. |
+| `MOD_LOADERS` | all stores | **Space-separated** loader slugs (e.g. `paper spigot purpur folia bukkit bungeecord velocity`). Drives the Modrinth loader list, the CurseForge mod loaders, and gates the Hangar steps: `paper` → Paper, `velocity` → Velocity, `bungeecord` → Waterfall. Removing an entry trims the Modrinth version *and* skips the matching Hangar step. |
 | `DESCRIPTION` | all stores | Release description; falls back to a generic line. |
-| `MODRINTH_PROJECT` | Modrinth | Project slug. The step needs `MODRINTH_PROJECT` *and* a non-empty `LOADERS`. |
+| `MODRINTH_PROJECT` | Modrinth | The **base62 project ID** from the Modrinth dashboard (the slug does not decode in `project_id`). The step needs `MODRINTH_PROJECT` *and* a non-empty `MOD_LOADERS`. |
 | `HANGAR_PROJECT` | Hangar | A single Hangar project serving multiple platforms; per-platform steps run per the gate table above. |
 | `HANGAR_CHANNEL` | Hangar | Defaults to `Release`. |
 | `CURSEFORGE_PROJECT` | CurseForge | Numeric project id (CurseForge's API needs the id, not the slug). |
