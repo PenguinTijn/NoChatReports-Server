@@ -34,6 +34,9 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: true
+          # the dependency-graph post-action misfires on Gitea (tag events end
+          # with "Error artifact not found") and serves no purpose for plugins
+          dependency-graph: disable
 
       - name: Build and test
         run: ./gradlew --no-daemon build
@@ -95,8 +98,10 @@ jobs:
 
       # Mirrors publish on every release, assuming the same owner/name as this
       # repository on the target host (tokens: MIRROR_GITHUB_TOKEN /
-      # MIRROR_CODEBERG_TOKEN secrets).
+      # MIRROR_CODEBERG_TOKEN secrets). Steps stay skipped until those secrets
+      # exist on the Gitea repository.
       - name: Release to GitHub (mirror)
+        if: secrets.MIRROR_GITHUB_TOKEN != ''
         env:
           MIRROR_API: https://api.github.com
           MIRROR_UPLOAD_API: https://uploads.github.com
@@ -107,6 +112,7 @@ jobs:
         run: bash ./.github/scripts/publish-mirror-release.sh
 
       - name: Release to Codeberg (mirror)
+        if: secrets.MIRROR_CODEBERG_TOKEN != ''
         env:
           MIRROR_API: https://codeberg.org/api/v1
           MIRROR_UPLOAD_API: https://codeberg.org/api/v1
