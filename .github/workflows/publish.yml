@@ -32,24 +32,6 @@ jobs:
       - name: Build
         run: ./gradlew --no-daemon build
 
-      - name: Prepare the CurseForge loader list
-        run: |
-          # MCReleaser splits CurseForge mod loaders by spaces and matches them
-          # against CurseForge's "modloader" version names; the shared LOADERS
-          # var holds comma-separated Modrinth slugs, so only keep the loaders
-          # CurseForge actually has (Paper, Spigot, Purpur, Folia) and format
-          # them as CF expects (space-separated, capitalized).
-          cf_loaders=""
-          for token in $(tr ',' ' ' <<< "${{ vars.LOADERS }}"); do
-            case "$token" in
-              paper)  cf_loaders="$cf_loaders Paper" ;;
-              spigot) cf_loaders="$cf_loaders Spigot" ;;
-              purpur) cf_loaders="$cf_loaders Purpur" ;;
-              folia)  cf_loaders="$cf_loaders Folia" ;;
-            esac
-          done
-          echo "CF_MOD_LOADERS=${cf_loaders# }" >> "${GITHUB_ENV}"
-
       - name: Determine the release version (tag on tag pushes, Gradle version otherwise)
         run: |
           case "${GITHUB_REF}" in
@@ -81,12 +63,12 @@ jobs:
           ANNOUNCE_MISSING_KEY: "true"
           MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
           MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT }}
-          MODRINTH_LOADERS: ${{ vars.LOADERS }}
+          MODRINTH_LOADERS: ${{ vars.MOD_LOADERS }}
 
       # Hangar: one project serves all platforms; LOADERS gates which
       # platforms are actually published (paper / velocity / bungeecord).
       - name: Release to Hangar (Paper)
-        if: vars.HANGAR_PROJECT != '' && contains(vars.LOADERS, 'paper')
+        if: vars.HANGAR_PROJECT != '' && contains(vars.MOD_LOADERS, 'paper')
         uses: HSGamer/MCReleaser@master
         with:
           files: server/build/libs/NoChatReports-Bukkit-*.jar
@@ -103,7 +85,7 @@ jobs:
           HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
 
       - name: Release to Hangar (Velocity)
-        if: vars.HANGAR_PROJECT != '' && vars.VELOCITY_VERSIONS && contains(vars.LOADERS, 'velocity')
+        if: vars.HANGAR_PROJECT != '' && vars.VELOCITY_VERSIONS && contains(vars.MOD_LOADERS, 'velocity')
         uses: HSGamer/MCReleaser@master
         with:
           files: velocity/build/libs/NoChatReports-Velocity-*.jar
@@ -121,7 +103,7 @@ jobs:
 
       # Only runs when bungeecord is listed in LOADERS.
       - name: Release to Hangar (Waterfall)
-        if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS != '' && contains(vars.LOADERS, 'bungeecord')
+        if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS != '' && contains(vars.MOD_LOADERS, 'bungeecord')
         uses: HSGamer/MCReleaser@master
         with:
           files: bungeecord/build/libs/NoChatReports-Bungee-*.jar
@@ -138,7 +120,7 @@ jobs:
           HANGAR_GAME_VERSIONS: ${{ vars.WATERFALL_VERSIONS }}
 
       - name: Release to CurseForge
-        if: vars.CURSEFORGE_PROJECT != '' && env.CF_MOD_LOADERS != ''
+        if: vars.CURSEFORGE_PROJECT != '' && vars.MOD_LOADERS != ''
         uses: HSGamer/MCReleaser@master
         with:
           files: server/build/libs/NoChatReports-Bukkit-*.jar
@@ -147,8 +129,7 @@ jobs:
           NAME: NoChatReports-Server
           VERSION: ${{ env.RELEASE_VERSION }}
           DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
           ANNOUNCE_MISSING_KEY: "true"
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT: ${{ vars.CURSEFORGE_PROJECT }}
-          CURSEFORGE_GAME_VERSIONS: ${{ vars.CURSEFORGE_GAME_VERSIONS }}
-          CURSEFORGE_MOD_LOADERS: ${{ env.CF_MOD_LOADERS }}
