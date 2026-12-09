@@ -261,6 +261,7 @@ asserts color/click/hover survived. Keep that pattern for any future styling cha
 | Colors missing on the proxy | immutable-copy contract broken (see Architecture constraints #1) |
 | Empty release | release job guard should fail first; check `dist/` staging in the run |
 | `not a key/value entry` on startup | tolerant config parser warned about a hand-edited entry; fix `config.yml` |
+| Re-running a published tag's release job fails with `404 page not found` | softprops' asset-overwrite delete route is unreliable on Gitea — the release **was already published successfully** before that point. Treat such a run as cosmetic-red, or bump to a new version tag instead of re-running. |
 
 See also `VERIFY.md` for the manual checklist against a live server
 (No-Chat-Reports client recognition, ping JSON, signed-chat checks).
