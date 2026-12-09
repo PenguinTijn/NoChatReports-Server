@@ -173,15 +173,16 @@ Adoptium fetch works: `api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hot
   single flat artifact is used deliberately).
 - Release job (only `v*` tags): asserts the tag equals the Gradle `version` from the root
   `build.gradle.kts`, downloads the artifact and publishes a release with auto notes.
-- **Mirror releases**: publish to **GitHub and Codeberg** whenever the mirror tokens
-  exist (`MIRROR_GITHUB_TOKEN` / `MIRROR_CODEBERG_TOKEN` secrets; the steps skip
-  themselves while they don't), assuming the same `owner/name` as this repository on
-  those hosts
+- **Mirror releases**: separate jobs publish to **GitHub** and **Codeberg** whenever
+  the mirror tokens exist (`MIRROR_GITHUB_TOKEN` / `MIRROR_CODEBERG_TOKEN` secrets; the
+  jobs skip themselves while they don't), assuming the same `owner/name` as this
+  repository on those hosts
   ([`.github/scripts/publish-mirror-release.sh`](.github/scripts/publish-mirror-release.sh);
   their APIs mirror the release shape, GitHub asset uploads go to `uploads.github.com`).
-  Failed mirror uploads fail the run loudly; mirror releases carry a
-  `Mirrored from the primary release…` link instead of full notes — the Gitea release
-  stays the source of truth.
+  They reuse the version the build job determined — a mismatched tag never reaches the
+  mirrors — and the release title is the tag itself (`vX.Y.Z`). Failed mirror uploads
+  fail their own job loudly; mirror releases carry a `Mirrored from the primary
+  release…` link instead of full notes — the Gitea release stays the source of truth.
 - **Verification-toast suppression** (`suppress-verification-toast: true`) flips the
   join packet's `enforcesSecureChat` to `true` so vanilla clients stop showing the
   "Chat messages can't be verified" toast; it takes precedence over
@@ -197,12 +198,21 @@ Release procedure:
 
 ## Store publishing (MCReleaser)
 
-Tag pushes (`v*`) and manual dispatches run `.github/workflows/publish.yml`: it builds all
-jars and publishes them with [MCReleaser](https://github.com/HSGamer/MCReleaser) to
-**Modrinth, Hangar and CurseForge**. All identifiers are driven by repository **variables**
-(`vars.*`, Gitea: *Settings → Actions → Variables*); each step skips itself when its
-variable is unset. `MOD_LOADERS` is the master switch that additionally gates the Hangar
-platforms.
+Tag pushes (`v*`) and manual dispatches run `.github/workflows/publish.yml`, which is
+split into independent jobs so each store publishes (and fails) on its own:
+
+- **`build`** — compiles and uploads the universal jar as a CI artifact named
+  `NoChatReports-jars`, and publishes the release `version` as a job output
+  (tag → strip `v`; manual dispatch → the Gradle `version`).
+- **`modrinth`** / **`hangar-paper`** / **`hangar-velocity`** / **`hangar-waterfall`** /
+  **`curseforge`** — each `needs: build`, downloads the artifact from `dist/` and
+  publishes with [MCReleaser](https://github.com/HSGamer/MCReleaser). They skip when
+  their variable is unset, so unconfigured stores never run — and a failing store
+  only turns its own job red instead of affecting the others.
+
+All store identifiers are driven by repository **variables** (`vars.*`, Gitea:
+*Settings → Actions → Variables*). `MOD_LOADERS` is the master switch that gates the
+Modrinth/CurseForge jobs **and** the Hangar platforms.
 
 | Variable | Used by | Notes |
 |---|---|---|
@@ -261,6 +271,7 @@ asserts color/click/hover survived. Keep that pattern for any future styling cha
 | Colors missing on the proxy | immutable-copy contract broken (see Architecture constraints #1) |
 | Empty release | release job guard should fail first; check `dist/` staging in the run |
 | `not a key/value entry` on startup | tolerant config parser warned about a hand-edited entry; fix `config.yml` |
+| Re-running a published tag's release job fails with `404 page not found` | softprops' asset-overwrite delete route is unreliable on Gitea — the release **was already published successfully** before that point. Treat such a run as cosmetic-red, or bump to a new version tag instead of re-running. |
 
 See also `VERIFY.md` for the manual checklist against a live server
 (No-Chat-Reports client recognition, ping JSON, signed-chat checks).

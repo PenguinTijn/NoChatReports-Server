@@ -9,10 +9,12 @@ permissions:
   contents: read
 
 jobs:
-  publish:
-    name: Publish artifacts to the stores
+  build:
+    name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -29,33 +31,51 @@ jobs:
           validate-wrappers: true
           dependency-graph: disabled
 
-      - name: Build
-        run: ./gradlew --no-daemon build
-
       - name: Determine the release version (tag on tag pushes, Gradle version otherwise)
+        id: version
         run: |
           case "${GITHUB_REF}" in
             refs/tags/v*)
-              echo "RELEASE_VERSION=${GITHUB_REF#refs/tags/v}" >> "${GITHUB_ENV}"
+              echo "version=${GITHUB_REF#refs/tags/v}" >> "${GITHUB_OUTPUT}"
               ;;
             *)
               gradle_version="$(grep -o 'version = "[^"]*"' build.gradle.kts | head -1 | cut -d'"' -f2)"
-              echo "RELEASE_VERSION=${gradle_version}" >> "${GITHUB_ENV}"
+              echo "version=${gradle_version}" >> "${GITHUB_OUTPUT}"
               ;;
           esac
 
-      # Modrinth: one version carrying all three platform jars.
-      # MOD_LOADERS decides the loader list; an empty value skips publication.
+      - name: Build
+        run: ./gradlew --no-daemon build
+
+      - name: Upload the jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: universal/build/libs/NoChatReports-*.jar
+
+  # Modrinth: one version carrying the universal jar for every loader.
+  # MOD_LOADERS decides the loader list; an empty value skips publication.
+  modrinth:
+    name: Modrinth
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: vars.MODRINTH_PROJECT != '' && vars.MOD_LOADERS != ''
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to Modrinth
-        if: vars.MODRINTH_PROJECT != '' && vars.MOD_LOADERS != ''
         uses: HSGamer/MCReleaser@master
         with:
-          files: |
-            universal/build/libs/NoChatReports-*.jar
+          files: dist/NoChatReports-*.jar
           platforms: modrinth
         env:
           NAME: NoChatReports-Server
-          VERSION: ${{ env.RELEASE_VERSION }}
+          VERSION: ${{ needs.build.outputs.version }}
           DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
           GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
           ANNOUNCE_MISSING_KEY: "true"
@@ -63,17 +83,30 @@ jobs:
           MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT }}
           MODRINTH_LOADERS: ${{ vars.MOD_LOADERS }}
 
-      # Hangar: one project serves all platforms; MOD_LOADERS gates which
-      # platforms are actually published (paper / velocity / bungeecord).
+  # Hangar: one project (HANGAR_PROJECT) serves multiple platforms; MOD_LOADERS
+  # gates which platforms are actually published (paper / velocity / bungeecord),
+  # and each platform publishes with its own game-version variable.
+  hangar-paper:
+    name: Hangar (Paper)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: vars.HANGAR_PROJECT != '' && contains(vars.MOD_LOADERS, 'paper')
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to Hangar (Paper)
-        if: vars.HANGAR_PROJECT != '' && contains(vars.MOD_LOADERS, 'paper')
         uses: HSGamer/MCReleaser@master
         with:
-          files: universal/build/libs/NoChatReports-*.jar
+          files: dist/NoChatReports-*.jar
           platforms: hangar
         env:
           NAME: NoChatReports-Server
-          VERSION: ${{ env.RELEASE_VERSION }}
+          VERSION: ${{ needs.build.outputs.version }}
           DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
           ANNOUNCE_MISSING_KEY: "true"
           HANGAR_KEY: ${{ secrets.HANGAR_KEY }}
@@ -82,15 +115,27 @@ jobs:
           HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
           HANGAR_GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
 
+  hangar-velocity:
+    name: Hangar (Velocity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: vars.HANGAR_PROJECT != '' && vars.VELOCITY_VERSIONS && contains(vars.MOD_LOADERS, 'velocity')
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to Hangar (Velocity)
-        if: vars.HANGAR_PROJECT != '' && vars.VELOCITY_VERSIONS && contains(vars.MOD_LOADERS, 'velocity')
         uses: HSGamer/MCReleaser@master
         with:
-          files: universal/build/libs/NoChatReports-*.jar
+          files: dist/NoChatReports-*.jar
           platforms: hangar
         env:
           NAME: NoChatReports-Server
-          VERSION: ${{ env.RELEASE_VERSION }}
+          VERSION: ${{ needs.build.outputs.version }}
           DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
           ANNOUNCE_MISSING_KEY: "true"
           HANGAR_KEY: ${{ secrets.HANGAR_KEY }}
@@ -99,16 +144,28 @@ jobs:
           HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
           HANGAR_GAME_VERSIONS: ${{ vars.VELOCITY_VERSIONS }}
 
-      # Only runs when bungeecord is listed in MOD_LOADERS.
+  # Only runs when bungeecord is listed in MOD_LOADERS and WATERFALL_VERSIONS is set.
+  hangar-waterfall:
+    name: Hangar (Waterfall)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS && contains(vars.MOD_LOADERS, 'bungeecord')
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to Hangar (Waterfall)
-        if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS != '' && contains(vars.MOD_LOADERS, 'bungeecord')
         uses: HSGamer/MCReleaser@master
         with:
-          files: universal/build/libs/NoChatReports-*.jar
+          files: dist/NoChatReports-*.jar
           platforms: hangar
         env:
           NAME: NoChatReports-Server
-          VERSION: ${{ env.RELEASE_VERSION }}
+          VERSION: ${{ needs.build.outputs.version }}
           DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
           ANNOUNCE_MISSING_KEY: "true"
           HANGAR_KEY: ${{ secrets.HANGAR_KEY }}
@@ -117,17 +174,30 @@ jobs:
           HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
           HANGAR_GAME_VERSIONS: ${{ vars.WATERFALL_VERSIONS }}
 
+  curseforge:
+    name: CurseForge
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: vars.CURSEFORGE_PROJECT != '' && vars.MOD_LOADERS != ''
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to CurseForge
-        if: vars.CURSEFORGE_PROJECT != '' && vars.MOD_LOADERS != ''
         uses: HSGamer/MCReleaser@master
         with:
-          files: universal/build/libs/NoChatReports-*.jar
+          files: dist/NoChatReports-*.jar
           platforms: curseforge
         env:
           NAME: NoChatReports-Server
-          VERSION: ${{ env.RELEASE_VERSION }}
+          VERSION: ${{ needs.build.outputs.version }}
           DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
           GAME_VERSIONS: ${{ vars.GAME_VERSIONS }}
           ANNOUNCE_MISSING_KEY: "true"
           CURSEFORGE_TOKEN: ${{ secrets.CURSEFORGE_TOKEN }}
           CURSEFORGE_PROJECT: ${{ vars.CURSEFORGE_PROJECT }}
+          CURSEFORGE_MOD_LOADERS: ${{ vars.MOD_LOADERS }}

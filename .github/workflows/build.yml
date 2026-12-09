@@ -20,6 +20,8 @@ jobs:
     name: Build (Bukkit + Bungee + Velocity)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -38,6 +40,19 @@ jobs:
           # with "Error artifact not found") and serves no purpose for plugins
           dependency-graph: disabled
 
+      - name: Determine the release version (tag on tag pushes, Gradle version otherwise)
+        id: version
+        run: |
+          case "${GITHUB_REF}" in
+            refs/tags/v*)
+              echo "version=${GITHUB_REF#refs/tags/v}" >> "${GITHUB_OUTPUT}"
+              ;;
+            *)
+              gradle_version="$(grep -o 'version = "[^"]*"' build.gradle.kts | head -1 | cut -d'"' -f2)"
+              echo "version=${gradle_version}" >> "${GITHUB_OUTPUT}"
+              ;;
+          esac
+
       - name: Build and test
         run: ./gradlew --no-daemon build
 
@@ -53,8 +68,9 @@ jobs:
           path: staged/*.jar
 
   release:
-    name: Release (v* tags)
+    name: Release (Gitea)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     needs: build
     if: startsWith(github.ref, 'refs/tags/v')
     permissions:
@@ -73,7 +89,7 @@ jobs:
           fi
           echo "Tag ${tag} matches the Gradle project version."
 
-      - name: Download jars
+      - name: Download the jar
         uses: actions/download-artifact@v4
         with:
           name: NoChatReports-jars
@@ -94,15 +110,29 @@ jobs:
           GITHUB_API_URL: ${{ github.server_url }}/api/v1
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/*.jar
+          name: ${{ github.ref_name }}
           body: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+          files: dist/*.jar
 
-      # Mirrors publish on every release, assuming the same owner/name as this
-      # repository on the target host (tokens: MIRROR_GITHUB_TOKEN /
-      # MIRROR_CODEBERG_TOKEN secrets). Steps stay skipped until those secrets
-      # exist on the Gitea repository.
+  # Mirrors publish on every release, assuming the same owner/name as this
+  # repository on the target host. The version gate reuses the version the
+  # build job determined, so a mismatched tag never reaches the mirrors.
+  # Tokens: MIRROR_GITHUB_TOKEN / MIRROR_CODEBERG_TOKEN secrets; the steps
+  # stay skipped while those secrets do not exist on the Gitea repository.
+  github-mirror:
+    name: Release to GitHub (mirror)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && format('v{0}', needs.build.outputs.version) == github.ref_name && secrets.MIRROR_GITHUB_TOKEN != ''
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to GitHub (mirror)
-        if: secrets.MIRROR_GITHUB_TOKEN != ''
         env:
           MIRROR_API: https://api.github.com
           MIRROR_UPLOAD_API: https://uploads.github.com
@@ -112,8 +142,20 @@ jobs:
           RELEASE_DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
         run: bash ./.github/scripts/publish-mirror-release.sh
 
+  codeberg-mirror:
+    name: Release to Codeberg (mirror)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') && format('v{0}', needs.build.outputs.version) == github.ref_name && secrets.MIRROR_CODEBERG_TOKEN != ''
+    steps:
+      - name: Download the jar
+        uses: actions/download-artifact@v4
+        with:
+          name: NoChatReports-jars
+          path: dist
+
       - name: Release to Codeberg (mirror)
-        if: secrets.MIRROR_CODEBERG_TOKEN != ''
         env:
           MIRROR_API: https://codeberg.org/api/v1
           MIRROR_UPLOAD_API: https://codeberg.org/api/v1

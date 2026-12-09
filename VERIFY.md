@@ -22,6 +22,10 @@ The universal jar was boot-smoked (real headless boots) on Velocity 4.3.1,
 BungeeCord 26.1-R0.1 and Paper 26.4: plugin load, PacketEvents injection, active
 protections and `/ncr`/`/ncrp` feedback verified on each.
 
+Heads-up: re-running the release job for an *already-published* tag fails at the
+asset-overwrite step (Gitea quirk) — the release itself is published correctly at
+that point; prefer a new version tag over re-running an old one.
+
 ## 1. Server list ping (`preventsChatReports`)
 
 Raw check with [mcstatus](https://github.com/dinnerbone/mcstatus):
