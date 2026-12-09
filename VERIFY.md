@@ -13,9 +13,9 @@ No-Chat-Reports mod.
 
 Expect `BUILD SUCCESSFUL` with all unit tests green, and these jars:
 
-* `server/build/libs/NoChatReports-Bukkit-0.1.0.jar`
-* `bungeecord/build/libs/NoChatReports-Bungee-0.1.0.jar`
-* `velocity/build/libs/NoChatReports-Velocity-0.1.0.jar`
+* `server/build/libs/NoChatReports-Bukkit-0.1.1.jar`
+* `bungeecord/build/libs/NoChatReports-Bungee-0.1.1.jar`
+* `velocity/build/libs/NoChatReports-Velocity-0.1.1.jar`
 
 ## 1. Server list ping (`preventsChatReports`)
 
@@ -63,6 +63,10 @@ installed (any version that supports `preventsChatReports`, 1.19.2-v1.11.0+):
 * [ ] The server shows the **Safe Server icon** in the multiplayer menu.
 * [ ] The chat screen shows **Secure** as the server status.
 * [ ] No "server demands signed messages" / *Unsafe* warning appears on join.
+
+*Note: with the server config option `suppress-verification-toast: true` the vanilla
+"Chat messages can't be verified" join toast is gone; verified in practice that this
+does **not** affect the checks above — the NCR client keeps showing Safe/Secure.*
 
 ## 4. `enforce-secure-profile` (server jar)
 

@@ -87,8 +87,31 @@ jobs:
             exit 1
           fi
 
-      - name: Create the GitHub release with the jars
+      - name: Release to Gitea
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.jar
           generate_release_notes: true
+
+      # Mirrors publish on every release, assuming the same owner/name as this
+      # repository on the target host (tokens: MIRROR_GITHUB_TOKEN /
+      # MIRROR_CODEBERG_TOKEN secrets).
+      - name: Release to GitHub (mirror)
+        env:
+          MIRROR_API: https://api.github.com
+          MIRROR_UPLOAD_API: https://uploads.github.com
+          MIRROR_REPOSITORY: ${{ github.repository }}
+          MIRROR_TOKEN: ${{ secrets.MIRROR_GITHUB_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+        run: bash ./.github/scripts/publish-mirror-release.sh
+
+      - name: Release to Codeberg (mirror)
+        env:
+          MIRROR_API: https://codeberg.org/api/v1
+          MIRROR_UPLOAD_API: https://codeberg.org/api/v1
+          MIRROR_REPOSITORY: ${{ github.repository }}
+          MIRROR_TOKEN: ${{ secrets.MIRROR_CODEBERG_TOKEN }}
+          RELEASE_TAG: ${{ github.ref_name }}
+          RELEASE_DESCRIPTION: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
+        run: bash ./.github/scripts/publish-mirror-release.sh

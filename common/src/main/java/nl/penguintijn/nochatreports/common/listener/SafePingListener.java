@@ -32,7 +32,7 @@ public final class SafePingListener extends PacketListenerAbstract {
         try {
             WrapperStatusServerResponse response = new WrapperStatusServerResponse(event);
             String json = response.getComponentJson();
-            String patched = StatusJsonPatcher.patch(json);
+            String patched = StatusJsonPatcher.patch(json, config.desiredSecureProfileState());
             if (!patched.equals(json)) {
                 response.setComponentJson(patched);
                 event.markForReEncode(true);

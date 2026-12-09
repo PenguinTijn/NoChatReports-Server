@@ -49,7 +49,16 @@ class StatusJsonPatcherTest {
         String patched = StatusJsonPatcher.patch("""
                 {"version": {"name": "1.19.2", "protocol": 760}, "players": {"max": 10, "online": 0}}""");
         JsonObject status = JsonParser.parseString(patched).getAsJsonObject();
+        // the single-arg overload syncs the flag to the pre-toast state (false)
         assertFalse(status.get("enforcesSecureChat").getAsBoolean());
+        assertTrue(status.get("preventsChatReports").getAsBoolean());
+    }
+
+    @Test
+    void syncsEnforcesSecureChatToTheDesiredState() {
+        String patched = StatusJsonPatcher.patch(VANILLA_PING, Boolean.TRUE);
+        JsonObject status = JsonParser.parseString(patched).getAsJsonObject();
+        assertTrue(status.get("enforcesSecureChat").getAsBoolean());
         assertTrue(status.get("preventsChatReports").getAsBoolean());
     }
 

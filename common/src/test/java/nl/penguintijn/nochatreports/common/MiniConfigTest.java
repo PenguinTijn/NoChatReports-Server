@@ -71,4 +71,22 @@ class MiniConfigTest {
         assertFalse(config.fixServerProperties());
         assertTrue(config.verbose());
     }
+
+    @Test
+    void desiredSecureProfileStateWeighsTheTwoOptions() {
+        // defaults: secure-profile suppression active → false
+        assertTrue(Boolean.FALSE.equals(MiniConfig.defaults().desiredSecureProfileState()));
+        // verification-toast option wins, even against an off secure-profile option
+        assertTrue(Boolean.TRUE.equals(MiniConfig
+                .parse("suppress-verification-toast: true\nsuppress-secure-profile: false\n", "config.yml", new CollectingLog())
+                .desiredSecureProfileState()));
+        // both off → leave untouched
+        assertTrue(Boolean.TRUE.equals(MiniConfig
+                .parse("suppress-verification-toast: true\nsuppress-secure-profile: true\n", "config.yml", new CollectingLog())
+                .desiredSecureProfileState()));
+        assertTrue(MiniConfig
+                .parse("suppress-verification-toast: false\nsuppress-secure-profile: false\n", "config.yml", new CollectingLog())
+                .desiredSecureProfileState() == null, "both options off leaves the flag untouched");
+    }
+
 }
