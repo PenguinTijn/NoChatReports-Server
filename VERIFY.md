@@ -13,9 +13,9 @@ No-Chat-Reports mod.
 
 Expect `BUILD SUCCESSFUL` with all unit tests green, and these jars:
 
-* `server/build/libs/NoChatReports-Bukkit-0.1.0.jar`
-* `bungeecord/build/libs/NoChatReports-Bungee-0.1.0.jar`
-* `velocity/build/libs/NoChatReports-Velocity-0.1.0.jar`
+* `server/build/libs/NoChatReports-Bukkit-0.1.1.jar`
+* `bungeecord/build/libs/NoChatReports-Bungee-0.1.1.jar`
+* `velocity/build/libs/NoChatReports-Velocity-0.1.1.jar`
 
 ## 1. Server list ping (`preventsChatReports`)
 

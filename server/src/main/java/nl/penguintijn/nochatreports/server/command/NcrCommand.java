@@ -69,7 +69,7 @@ public final class NcrCommand implements CommandExecutor, TabCompleter {
         }
     }
 
-    /** `[NoChatReports] 0.1.0 · signatures on · ping on · profile on` */
+    /** `[NoChatReports] 0.1.1 · signatures on · ping on · profile on` */
     private TextComponent statusLine() {
         TextComponent line = new TextComponent("");
         line.addExtra(colored("[NoChatReports] ", ChatColor.AQUA));
