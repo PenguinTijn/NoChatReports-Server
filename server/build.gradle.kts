@@ -50,8 +50,13 @@ tasks.shadowJar {
 
     // PacketEvents (all its flavors) keeps its own copies of gson and adventure,
     // relocated so they never clash with the ones provided by the host platform.
+    // PacketEvents: the API lives in a shared namespace (identical bytecode across
+    // platform modules, dedupes during the universal assembly step), the platform
+    // implementation gets a distinct namespace so the three flavors never collide
+    // inside the universal jar (bungee/velocity handlers share the same package
+    // upstream; server uses injector/handlers).
     relocate("com.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.packetevents")
-    relocate("io.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.packetevents.impl")
+    relocate("io.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.pe.impl.spigot")
     relocate("net.kyori", "nl.penguintijn.nochatreports.shaded.kyori")
     relocate("com.google.gson", "nl.penguintijn.nochatreports.shaded.gson")
 

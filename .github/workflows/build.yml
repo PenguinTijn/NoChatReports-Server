@@ -41,14 +41,12 @@ jobs:
       - name: Build and test
         run: ./gradlew --no-daemon build
 
-      - name: Stage release artifacts
+      - name: Stage release artifact
         run: |
           mkdir -p staged
-          cp -f server/build/libs/*.jar staged/
-          cp -f bungeecord/build/libs/*.jar staged/
-          cp -f velocity/build/libs/*.jar staged/
+          cp -f universal/build/libs/NoChatReports-*.jar staged/
 
-      - name: Upload jars
+      - name: Upload the jar
         uses: actions/upload-artifact@v4
         with:
           name: NoChatReports-jars

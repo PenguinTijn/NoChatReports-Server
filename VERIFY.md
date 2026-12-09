@@ -11,11 +11,16 @@ No-Chat-Reports mod.
 ./gradlew clean build
 ```
 
-Expect `BUILD SUCCESSFUL` with all unit tests green, and these jars:
+Expect `BUILD SUCCESSFUL` with all unit tests green, and this single deliverable:
 
-* `server/build/libs/NoChatReports-Bukkit-0.1.1.jar`
-* `bungeecord/build/libs/NoChatReports-Bungee-0.1.1.jar`
-* `velocity/build/libs/NoChatReports-Velocity-0.1.1.jar`
+* `universal/build/libs/NoChatReports-<version>.jar` — installs on **every** supported
+  platform (it carries all three platform descriptors: `plugin.yml`, `bungee.yml`,
+  `velocity-plugin.json`). The per-module jars under `*/build/libs/` are internal
+  intermediates, not for installation.
+
+The universal jar was boot-smoked (real headless boots) on Velocity 4.3.1,
+BungeeCord 26.1-R0.1 and Paper 26.4: plugin load, PacketEvents injection, active
+protections and `/ncr`/`/ncrp` feedback verified on each.
 
 ## 1. Server list ping (`preventsChatReports`)
 

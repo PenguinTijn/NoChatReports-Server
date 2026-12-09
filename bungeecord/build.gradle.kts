@@ -47,7 +47,7 @@ tasks.shadowJar {
     // PacketEvents keeps its own copies of gson and adventure, relocated so they
     // never clash with the ones provided by the proxy.
     relocate("com.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.packetevents")
-    relocate("io.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.packetevents.impl")
+    relocate("io.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.pe.impl.bungee")
     relocate("net.kyori", "nl.penguintijn.nochatreports.shaded.kyori")
     relocate("com.google.gson", "nl.penguintijn.nochatreports.shaded.gson")
 
