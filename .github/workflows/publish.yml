@@ -51,9 +51,7 @@ jobs:
         uses: HSGamer/MCReleaser@master
         with:
           files: |
-            server/build/libs/NoChatReports-Bukkit-*.jar
-            bungeecord/build/libs/NoChatReports-Bungee-*.jar
-            velocity/build/libs/NoChatReports-Velocity-*.jar
+            universal/build/libs/NoChatReports-*.jar
           platforms: modrinth
         env:
           NAME: NoChatReports-Server
@@ -71,7 +69,7 @@ jobs:
         if: vars.HANGAR_PROJECT != '' && contains(vars.MOD_LOADERS, 'paper')
         uses: HSGamer/MCReleaser@master
         with:
-          files: server/build/libs/NoChatReports-Bukkit-*.jar
+          files: universal/build/libs/NoChatReports-*.jar
           platforms: hangar
         env:
           NAME: NoChatReports-Server
@@ -88,7 +86,7 @@ jobs:
         if: vars.HANGAR_PROJECT != '' && vars.VELOCITY_VERSIONS && contains(vars.MOD_LOADERS, 'velocity')
         uses: HSGamer/MCReleaser@master
         with:
-          files: velocity/build/libs/NoChatReports-Velocity-*.jar
+          files: universal/build/libs/NoChatReports-*.jar
           platforms: hangar
         env:
           NAME: NoChatReports-Server
@@ -106,7 +104,7 @@ jobs:
         if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS != '' && contains(vars.MOD_LOADERS, 'bungeecord')
         uses: HSGamer/MCReleaser@master
         with:
-          files: bungeecord/build/libs/NoChatReports-Bungee-*.jar
+          files: universal/build/libs/NoChatReports-*.jar
           platforms: hangar
         env:
           NAME: NoChatReports-Server
@@ -123,7 +121,7 @@ jobs:
         if: vars.CURSEFORGE_PROJECT != '' && vars.MOD_LOADERS != ''
         uses: HSGamer/MCReleaser@master
         with:
-          files: server/build/libs/NoChatReports-Bukkit-*.jar
+          files: universal/build/libs/NoChatReports-*.jar
           platforms: curseforge
         env:
           NAME: NoChatReports-Server

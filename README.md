@@ -16,6 +16,11 @@
 A server and proxy plugin that prevents chat reporting
 by removing chat signatures (implemented in Minecraft 1.19.1 and up).
 
+A **single universal jar** supports all platforms: **Bukkit, Spigot, Paper, Purpur,
+Folia (servers), BungeeCord, Waterfall and Velocity (proxies)**. It carries every
+platform descriptor internally — drop the same file on whichever side of your network
+needs it.
+
 Servers using this plugin will also be recognized as **Safe** by the [No-Chat-Reports](https://github.com/Aizistral-Studios/No-Chat-Reports)
 client mod.
 

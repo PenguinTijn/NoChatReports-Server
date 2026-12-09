@@ -1,4 +1,4 @@
-name: NoChatReports-Bungee
+name: NoChatReports
 version: ${version}
 main: nl.penguintijn.nochatreports.bungee.BungeeNoChatReports
 author: penguintijn

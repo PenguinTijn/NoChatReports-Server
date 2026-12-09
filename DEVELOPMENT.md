@@ -20,13 +20,23 @@ NoChatReports-Server/
 │   └─ NoChatReportsPlugin              PacketEvents bootstrap + degraded-mode guards
 ├─ bungeecord/   BungeeCord/Waterfall proxy plugin (/ncrp)
 ├─ velocity/     Velocity proxy plugin (/ncrp, reflective adventure bridge)
+├─ universal/    assembles the single deliverable jar (merges the three platform jars)
 └─ .github/workflows/build.yml         CI (Gitea-compatible): build + artifacts + releases
 ```
 
-Artifacts: `server/build/libs/NoChatReports-Bukkit-<version>.jar`,
-`bungeecord/build/libs/NoChatReports-Bungee-<version>.jar`,
-`velocity/build/libs/NoChatReports-Velocity-<version>.jar`.
-The plain `jar` task is disabled per module; the shadowed output is the deliverable.
+Artifacts:
+
+- **Deliverable:** `universal/build/libs/NoChatReports-<version>.jar` — one jar that
+  installs on every supported platform. Assembled by merging the three platform shadow
+  jars: each carries its own platform descriptor (`plugin.yml` / `bungee.yml` /
+  `velocity-plugin.json`), its platform main class, and its PacketEvents flavor
+  relocated into a distinct namespace (`…shaded.pe.impl.spigot` / `…bungee` /
+  `…velocity`) while the PacketEvents API, gson and kyori namespaces are shared and
+  identical (the merge only dedupes identical content). Hosts lazy-load only their own
+  descriptor's classes.
+- **Intermediates (not released):** `server/build/libs/NoChatReports-Bukkit-<version>.jar`,
+  `bungeecord/build/libs/NoChatReports-Bungee-<version>.jar`,
+  `velocity/build/libs/NoChatReports-Velocity-<version>.jar`.
 
 ## Prerequisites
 
@@ -50,8 +60,12 @@ Compile targets:
 
 | Module | Bytecode | Why |
 |---|---|---|
-| `common` | Java 21 (`options.release = 21`) | shared with the Bungee jar |
-| `bungeecord` | Java 21 | hosts often run older JVMs |
+| `common` | Java 21 (`options.release = 21`) | shared across the platform jars |
+| `bungeecord` | Java 21 | internal intermediate only — the universal jar ships Java 25 bytecode |
+
+The universal deliverable therefore requires **Java 25 on every host, including
+BungeeCord/Waterfall** (the per-Bungee-Java 21 floor only applies to the internal
+intermediate).
 | `server` | Java 25 | `paper-api 26.3` declares a Java 25 runtime |
 | `velocity` | Java 25 | `velocity-api 4.3.1` declares a Java 25 runtime |
 
@@ -63,7 +77,7 @@ at runtime but hosts may not provide in a matching version:
 | Relocation | Destination |
 |---|---|
 | `com.github.retrooper.packetevents` | `nl.penguintijn.nochatreports.shaded.packetevents` |
-| `io.github.retrooper.packetevents` | `nl.penguintijn.nochatreports.shaded.packetevents.impl` |
+| `io.github.retrooper.packetevents` | `nl.penguintijn.nochatreports.shaded.pe.impl.<platform>` — **distinct per module**: `.spigot` (server), `.bungee` (bungeecord), `.velocity` (velocity) |
 | `net.kyori` (adventure + examination) | `nl.penguintijn.nochatreports.shaded.kyori` |
 | `com.google.gson` | `nl.penguintijn.nochatreports.shaded.gson` |
 

@@ -4,4 +4,4 @@ plugins {
 
 rootProject.name = "NoChatReports-Server"
 
-include("common", "server", "bungeecord", "velocity")
+include("common", "server", "bungeecord", "velocity", "universal")

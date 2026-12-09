@@ -50,7 +50,7 @@ tasks.shadowJar {
     // this module deliberately avoids those packages and talks to the proxy
     // libraries through the host classes instead.
     relocate("com.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.packetevents")
-    relocate("io.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.packetevents.impl")
+    relocate("io.github.retrooper.packetevents", "nl.penguintijn.nochatreports.shaded.pe.impl.velocity")
     relocate("net.kyori", "nl.penguintijn.nochatreports.shaded.kyori")
     relocate("com.google.gson", "nl.penguintijn.nochatreports.shaded.gson")
 
