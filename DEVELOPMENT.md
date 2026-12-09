@@ -199,6 +199,7 @@ platforms.
 | `HANGAR_PROJECT` | Hangar | A single Hangar project serving multiple platforms; per-platform steps run per the gate table above. |
 | `HANGAR_CHANNEL` | Hangar | Defaults to `Release`. |
 | `CURSEFORGE_PROJECT` | CurseForge | Numeric project id (CurseForge's API needs the id, not the slug). |
+| `CURSEFORGE_GAME_VERSIONS` *(optional)* | CurseForge | Overrides the game-version list for CurseForge only (e.g. to drop a version CurseForge rejects). Falls back to `GAME_VERSIONS`. |
 
 Secrets (Actions → secrets): `MODRINTH_TOKEN`, `HANGAR_KEY`, `CURSEFORGE_TOKEN`, optional
 `DISCORD_URL` for the publish announcement. `ANNOUNCE_MISSING_KEY=true` makes the run
