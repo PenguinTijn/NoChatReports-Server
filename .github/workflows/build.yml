@@ -79,12 +79,12 @@ jobs:
           name: NoChatReports-jars
           path: dist
 
-      - name: Verify the release artifacts exist
+      - name: Verify the release artifact exists
         run: |
           ls -la dist/
           count="$(find dist -name 'NoChatReports-*.jar' | wc -l)"
-          if [ "$count" -lt 3 ]; then
-            echo "::error::Expected 3 jars in dist/, found ${count}."
+          if [ "$count" -ne 1 ]; then
+            echo "::error::Expected exactly 1 universal jar in dist/, found ${count}."
             exit 1
           fi
 
