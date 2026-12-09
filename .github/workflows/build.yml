@@ -36,7 +36,7 @@ jobs:
           validate-wrappers: true
           # the dependency-graph post-action misfires on Gitea (tag events end
           # with "Error artifact not found") and serves no purpose for plugins
-          dependency-graph: disable
+          dependency-graph: disabled
 
       - name: Build and test
         run: ./gradlew --no-daemon build
