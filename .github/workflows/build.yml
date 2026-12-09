@@ -91,10 +91,13 @@ jobs:
           fi
 
       - name: Release to Gitea
+        env:
+          # act_runner leaves GITHUB_API_URL at the server root; octokit needs the /api/v1 base
+          GITHUB_API_URL: ${{ github.server_url }}/api/v1
         uses: softprops/action-gh-release@v2
         with:
           files: dist/*.jar
-          generate_release_notes: true
+          body: ${{ vars.DESCRIPTION || 'Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.' }}
 
       # Mirrors publish on every release, assuming the same owner/name as this
       # repository on the target host (tokens: MIRROR_GITHUB_TOKEN /
