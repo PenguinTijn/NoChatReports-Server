@@ -45,9 +45,9 @@ jobs:
           esac
 
       # Modrinth: one version carrying all three platform jars.
-      # LOADERS decides the loader list; an empty value skips publication.
+      # MOD_LOADERS decides the loader list; an empty value skips publication.
       - name: Release to Modrinth
-        if: vars.MODRINTH_PROJECT != '' && vars.LOADERS != ''
+        if: vars.MODRINTH_PROJECT != '' && vars.MOD_LOADERS != ''
         uses: HSGamer/MCReleaser@master
         with:
           files: |
@@ -65,7 +65,7 @@ jobs:
           MODRINTH_PROJECT: ${{ vars.MODRINTH_PROJECT }}
           MODRINTH_LOADERS: ${{ vars.MOD_LOADERS }}
 
-      # Hangar: one project serves all platforms; LOADERS gates which
+      # Hangar: one project serves all platforms; MOD_LOADERS gates which
       # platforms are actually published (paper / velocity / bungeecord).
       - name: Release to Hangar (Paper)
         if: vars.HANGAR_PROJECT != '' && contains(vars.MOD_LOADERS, 'paper')
@@ -101,7 +101,7 @@ jobs:
           HANGAR_CHANNEL: ${{ vars.HANGAR_CHANNEL || 'Release' }}
           HANGAR_GAME_VERSIONS: ${{ vars.VELOCITY_VERSIONS }}
 
-      # Only runs when bungeecord is listed in LOADERS.
+      # Only runs when bungeecord is listed in MOD_LOADERS.
       - name: Release to Hangar (Waterfall)
         if: vars.HANGAR_PROJECT != '' && vars.WATERFALL_VERSIONS != '' && contains(vars.MOD_LOADERS, 'bungeecord')
         uses: HSGamer/MCReleaser@master
