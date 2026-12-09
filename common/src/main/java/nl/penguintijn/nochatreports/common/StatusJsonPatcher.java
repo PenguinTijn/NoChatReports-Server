@@ -12,9 +12,9 @@ import com.google.gson.JsonParser;
  *   <li>{@code preventsChatReports: true} - enables the "Safe Server" icon in the
  *       multiplayer menu and the "Secure" status in the chat screen of
  *       No-Chat-Reports clients.</li>
- *   <li>{@code enforcesSecureChat: false} - kept in sync with the enforcement state
- *       NoChatReports rewrites in the login packet, so clients that preview
- *       enforcement are consistent.</li>
+ *   <li>{@code enforcesSecureChat} - synced to the effective enforcement state the
+ *       login packet reports (see {@code MiniConfig#desiredSecureProfileState()}), so
+ *       the server list and the in-game behavior stay consistent.</li>
  * </ul>
  *
  * The operation is idempotent and fails soft: malformed payloads are returned
@@ -29,6 +29,16 @@ public final class StatusJsonPatcher {
     }
 
     public static String patch(String statusJson) {
+        return patch(statusJson, Boolean.FALSE);
+    }
+
+    /**
+     * Adds the No-Chat-Reports properties to a raw server list ping response.
+     * The {@code enforcesSecureChat} value is synced to the effective
+     * enforcement state the join packet reports (true when the vanilla
+     * verification toast is suppressed, false otherwise).
+     */
+    public static String patch(String statusJson, Boolean desiredSecureState) {
         if (statusJson == null || statusJson.isBlank()) {
             return statusJson;
         }
@@ -43,7 +53,7 @@ public final class StatusJsonPatcher {
         }
         JsonObject status = element.getAsJsonObject();
         status.addProperty(KEY_PREVENTS_CHAT_REPORTS, true);
-        status.addProperty(KEY_ENFORCES_SECURE_CHAT, false);
+        status.addProperty(KEY_ENFORCES_SECURE_CHAT, Boolean.TRUE.equals(desiredSecureState));
         return status.toString();
     }
 }

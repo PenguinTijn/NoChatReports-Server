@@ -18,6 +18,13 @@ strip-chat-signatures: true
 # this also patches enforce-secure-profile (see fix-server-properties).
 suppress-secure-profile: true
 
+# Prevents the "Chat messages can't be verified" toast that vanilla clients
+# show on servers without signed chat. Works by telling vanilla clients that
+# secure chat IS enforced - signatures are still removed before relay. While
+# this is enabled No-Chat-Reports clients do NOT show a "Secure" status.
+# Takes precedence over suppress-secure-profile.
+suppress-verification-toast: false
+
 # (Server plugin only) patches enforce-secure-profile=false in
 # server.properties (a backup is written as server.properties.ncr-backup) and
 # tries to apply it to the running instance as well.

@@ -19,6 +19,11 @@ public final class NoChatReportsCommon {
         if (!PacketEvents.getAPI().isInitialized()) {
             throw new IllegalStateException("PacketEvents is not initialized");
         }
+        if (config.suppressVerificationToast() && config.suppressSecureProfile()) {
+            log.warn("Both `suppress-verification-toast` and `suppress-secure-profile` are enabled; "
+                    + "the verification-toast option takes precedence, so the join packet reports "
+                    + "enforcesSecureChat=true (No-Chat-Reports clients will not show a Secure status).");
+        }
         EventManager eventManager = PacketEvents.getAPI().getEventManager();
         if (config.safeServerPing()) {
             eventManager.registerListener(new SafePingListener(config, log));

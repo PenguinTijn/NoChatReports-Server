@@ -167,6 +167,11 @@ Adoptium fetch works: `api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hot
   (release access on those hosts). Failed mirror uploads fail the run loudly; mirror
   releases carry a `Mirrored from the primary release…` link instead of full notes —
   the Gitea release stays the source of truth.
+- **Verification-toast suppression** (`suppress-verification-toast: true`) flips the
+  join packet's `enforcesSecureChat` to `true` so vanilla clients stop showing the
+  "Chat messages can't be verified" toast; this takes precedence over
+  `suppress-secure-profile`, and while enabled No-Chat-Reports clients report the
+  server as not secure — a deliberate either/or, not solvable per-client.
 
 Release procedure:
 

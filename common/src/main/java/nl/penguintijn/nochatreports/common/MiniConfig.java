@@ -14,6 +14,7 @@ public final class MiniConfig {
     public static final String KEY_SAFE_SERVER_PING = "safe-server-ping";
     public static final String KEY_STRIP_CHAT_SIGNATURES = "strip-chat-signatures";
     public static final String KEY_SUPPRESS_SECURE_PROFILE = "suppress-secure-profile";
+    public static final String KEY_SUPPRESS_VERIFICATION_TOAST = "suppress-verification-toast";
     public static final String KEY_FIX_SERVER_PROPERTIES = "fix-server-properties";
     public static final String KEY_VERBOSE = "verbose";
 
@@ -24,6 +25,7 @@ public final class MiniConfig {
         defaults.put(KEY_SAFE_SERVER_PING, true);
         defaults.put(KEY_STRIP_CHAT_SIGNATURES, true);
         defaults.put(KEY_SUPPRESS_SECURE_PROFILE, true);
+        defaults.put(KEY_SUPPRESS_VERIFICATION_TOAST, false);
         defaults.put(KEY_FIX_SERVER_PROPERTIES, true);
         defaults.put(KEY_VERBOSE, false);
         DEFAULTS = Map.copyOf(defaults);
@@ -91,6 +93,21 @@ public final class MiniConfig {
 
     public boolean suppressSecureProfile() {
         return get(KEY_SUPPRESS_SECURE_PROFILE);
+    }
+
+    public boolean suppressVerificationToast() {
+        return get(KEY_SUPPRESS_VERIFICATION_TOAST);
+    }
+
+    /** The desired enforcesSecureChat state after both options are weighted (null = leave untouched). */
+    public Boolean desiredSecureProfileState() {
+        if (suppressVerificationToast()) {
+            return Boolean.TRUE;
+        }
+        if (suppressSecureProfile()) {
+            return Boolean.FALSE;
+        }
+        return null;
     }
 
     public boolean fixServerProperties() {
