@@ -197,12 +197,21 @@ Release procedure:
 
 ## Store publishing (MCReleaser)
 
-Tag pushes (`v*`) and manual dispatches run `.github/workflows/publish.yml`: it builds all
-jars and publishes them with [MCReleaser](https://github.com/HSGamer/MCReleaser) to
-**Modrinth, Hangar and CurseForge**. All identifiers are driven by repository **variables**
-(`vars.*`, Gitea: *Settings → Actions → Variables*); each step skips itself when its
-variable is unset. `MOD_LOADERS` is the master switch that additionally gates the Hangar
-platforms.
+Tag pushes (`v*`) and manual dispatches run `.github/workflows/publish.yml`, which is
+split into independent jobs so each store publishes (and fails) on its own:
+
+- **`build`** — compiles and uploads the universal jar as a CI artifact named
+  `NoChatReports-jars`, and publishes the release `version` as a job output
+  (tag → strip `v`; manual dispatch → the Gradle `version`).
+- **`modrinth`** / **`hangar-paper`** / **`hangar-velocity`** / **`hangar-waterfall`** /
+  **`curseforge`** — each `needs: build`, downloads the artifact from `dist/` and
+  publishes with [MCReleaser](https://github.com/HSGamer/MCReleaser). They skip when
+  their variable is unset, so unconfigured stores never run — and a failing store
+  only turns its own job red instead of affecting the others.
+
+All store identifiers are driven by repository **variables** (`vars.*`, Gitea:
+*Settings → Actions → Variables*). `MOD_LOADERS` is the master switch that gates the
+Modrinth/CurseForge jobs **and** the Hangar platforms.
 
 | Variable | Used by | Notes |
 |---|---|---|
