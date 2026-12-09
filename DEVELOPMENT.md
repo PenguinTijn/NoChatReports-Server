@@ -173,15 +173,16 @@ Adoptium fetch works: `api.adoptium.net/v3/binary/latest/25/ga/linux/x64/jdk/hot
   single flat artifact is used deliberately).
 - Release job (only `v*` tags): asserts the tag equals the Gradle `version` from the root
   `build.gradle.kts`, downloads the artifact and publishes a release with auto notes.
-- **Mirror releases**: publish to **GitHub and Codeberg** whenever the mirror tokens
-  exist (`MIRROR_GITHUB_TOKEN` / `MIRROR_CODEBERG_TOKEN` secrets; the steps skip
-  themselves while they don't), assuming the same `owner/name` as this repository on
-  those hosts
+- **Mirror releases**: separate jobs publish to **GitHub** and **Codeberg** whenever
+  the mirror tokens exist (`MIRROR_GITHUB_TOKEN` / `MIRROR_CODEBERG_TOKEN` secrets; the
+  jobs skip themselves while they don't), assuming the same `owner/name` as this
+  repository on those hosts
   ([`.github/scripts/publish-mirror-release.sh`](.github/scripts/publish-mirror-release.sh);
   their APIs mirror the release shape, GitHub asset uploads go to `uploads.github.com`).
-  Failed mirror uploads fail the run loudly; mirror releases carry a
-  `Mirrored from the primary release…` link instead of full notes — the Gitea release
-  stays the source of truth.
+  They reuse the version the build job determined — a mismatched tag never reaches the
+  mirrors — and the release title is the tag itself (`vX.Y.Z`). Failed mirror uploads
+  fail their own job loudly; mirror releases carry a `Mirrored from the primary
+  release…` link instead of full notes — the Gitea release stays the source of truth.
 - **Verification-toast suppression** (`suppress-verification-toast: true`) flips the
   join packet's `enforcesSecureChat` to `true` so vanilla clients stop showing the
   "Chat messages can't be verified" toast; it takes precedence over

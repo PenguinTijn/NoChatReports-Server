@@ -28,7 +28,6 @@ if [ ! -d dist ] || [ -z "$(find dist -name '*.jar' -print -quit)" ]; then
 fi
 
 tag="${RELEASE_TAG:-${GITHUB_REF_NAME:-}}"
-name="${NAME:-NoChatReports-Server}"
 description="${RELEASE_DESCRIPTION:-Prevent chat reporting by removing chat signatures and keep your server Safe for No-Chat-Reports clients.}"
 
 mirror_link=""
@@ -39,14 +38,16 @@ Mirrored from the primary release: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/rel
 fi
 notes="${description}${mirror_link}"
 
-echo "Mirroring ${name} ${tag} to ${MIRROR_REPOSITORY} (${MIRROR_API})"
+echo "Mirroring ${tag} to ${MIRROR_REPOSITORY} (${MIRROR_API})"
 
+# The release title is the tag itself (e.g. v0.1.2); the project identity
+# stays in the release body/notes.
 payload="$(python3 -c 'import json,sys; print(json.dumps({
     "tag_name": sys.argv[1],
-    "name": sys.argv[2],
-    "body": sys.argv[3],
+    "name": sys.argv[1],
+    "body": sys.argv[2],
     "draft": False,
-    "prerelease": False}))' "${tag}" "${name} ${tag}" "${notes}")"
+    "prerelease": False}))' "${tag}" "${notes}")"
 
 create_status="$(curl -sS -o create-response.json -w '%{http_code}' -X POST \
   -H "Authorization: token ${MIRROR_TOKEN}" \
