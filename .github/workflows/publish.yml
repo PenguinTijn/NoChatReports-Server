@@ -27,7 +27,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           validate-wrappers: true
-          dependency-graph: disable
+          dependency-graph: disabled
 
       - name: Build
         run: ./gradlew --no-daemon build
