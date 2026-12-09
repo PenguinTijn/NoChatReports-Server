@@ -64,9 +64,9 @@ installed (any version that supports `preventsChatReports`, 1.19.2-v1.11.0+):
 * [ ] The chat screen shows **Secure** as the server status.
 * [ ] No "server demands signed messages" / *Unsafe* warning appears on join.
 
-*Note: if the server config has `suppress-verification-toast: true`, the last two
-checkmarks will instead show the deliberate trade-off (vanilla clients get no
-verification toast, NCR clients report the server as not secure).*
+*Note: with the server config option `suppress-verification-toast: true` the vanilla
+"Chat messages can't be verified" join toast is gone; verified in practice that this
+does **not** affect the checks above — the NCR client keeps showing Safe/Secure.*
 
 ## 4. `enforce-secure-profile` (server jar)
 

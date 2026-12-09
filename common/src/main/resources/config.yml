@@ -20,9 +20,9 @@ suppress-secure-profile: true
 
 # Prevents the "Chat messages can't be verified" toast that vanilla clients
 # show on servers without signed chat. Works by telling vanilla clients that
-# secure chat IS enforced - signatures are still removed before relay. While
-# this is enabled No-Chat-Reports clients do NOT show a "Secure" status.
-# Takes precedence over suppress-secure-profile.
+# secure chat IS enforced - signatures are still removed before relay, and
+# No-Chat-Reports clients keep showing a Safe/Secure status (verified in
+# practice). Takes precedence over suppress-secure-profile.
 suppress-verification-toast: false
 
 # (Server plugin only) patches enforce-secure-profile=false in
