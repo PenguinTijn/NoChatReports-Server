@@ -124,7 +124,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') && format('v{0}', needs.build.outputs.version) == github.ref_name && secrets.MIRROR_GITHUB_TOKEN != ''
+    if: startsWith(github.ref, 'refs/tags/v') && format('v{0}', needs.build.outputs.version) == github.ref_name
     steps:
       - name: Download the jar
         uses: actions/download-artifact@v4
@@ -132,7 +132,10 @@ jobs:
           name: NoChatReports-jars
           path: dist
 
+      # Gitea's expression engine does not allow the secrets context in job-level
+      # `if:` - the token gate therefore lives here, at step level (proven pattern).
       - name: Release to GitHub (mirror)
+        if: startsWith(github.ref, 'refs/tags/v') && secrets.MIRROR_GITHUB_TOKEN != ''
         env:
           MIRROR_API: https://api.github.com
           MIRROR_UPLOAD_API: https://uploads.github.com
@@ -147,7 +150,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     needs: build
-    if: startsWith(github.ref, 'refs/tags/v') && format('v{0}', needs.build.outputs.version) == github.ref_name && secrets.MIRROR_CODEBERG_TOKEN != ''
+    if: startsWith(github.ref, 'refs/tags/v') && format('v{0}', needs.build.outputs.version) == github.ref_name
     steps:
       - name: Download the jar
         uses: actions/download-artifact@v4
@@ -156,6 +159,7 @@ jobs:
           path: dist
 
       - name: Release to Codeberg (mirror)
+        if: startsWith(github.ref, 'refs/tags/v') && secrets.MIRROR_CODEBERG_TOKEN != ''
         env:
           MIRROR_API: https://codeberg.org/api/v1
           MIRROR_UPLOAD_API: https://codeberg.org/api/v1
