@@ -54,17 +54,44 @@ create_status="$(curl -sS -o create-response.json -w '%{http_code}' -X POST \
   -H "Content-Type: application/json" \
   -d "${payload}" "${MIRROR_API}/repos/${MIRROR_REPOSITORY}/releases")"
 if [ "${create_status}" -lt 200 ] || [ "${create_status}" -ge 300 ]; then
-  echo "::error::Failed to create the mirror release (HTTP ${create_status}):"
-  cat create-response.json
-  exit 1
+  # Re-publishing an existing tag must not fail: fall back to the release
+  # that already exists on the mirror.
+  find_status="$(curl -sS -o create-response.json -w '%{http_code}' \
+    -H "Authorization: token ${MIRROR_TOKEN}" \
+    "${MIRROR_API}/repos/${MIRROR_REPOSITORY}/releases/tags/${tag}")"
+  if [ "${find_status}" -lt 200 ] || [ "${find_status}" -ge 300 ]; then
+    echo "::error::Failed to create the mirror release (HTTP ${create_status}) and none exists for the tag (HTTP ${find_status}):"
+    cat create-response.json
+    exit 1
+  fi
+  echo "A mirror release already exists for ${tag}; reusing it."
 fi
 release_id="$(python3 -c 'import sys,json; print(json.load(sys.stdin)["id"])' < create-response.json)"
-echo "Created the mirror release (id: ${release_id})"
+echo "Mirror release id: ${release_id}"
 
-# Upload every jar; GitHub uploads live on a dedicated host, Forgejo reuses the API base.
+# Every jar staged for the primary release gets mirrored. A repeated run
+# removes a same-name asset first so re-uploads never collide.
 uploaded=0
 for jar in dist/*.jar; do
   asset_name="$(basename "${jar}")"
+  existing_asset_id="$(curl -sS -H "Authorization: token ${MIRROR_TOKEN}" \
+    "${MIRROR_API}/repos/${MIRROR_REPOSITORY}/releases/${release_id}/assets" \
+    | python3 -c 'import json,sys;
+name = sys.argv[1]
+for asset in json.load(sys.stdin):
+    if asset.get("name") == name:
+        print(asset["id"])
+        break' "${asset_name}")"
+  if [ -n "${existing_asset_id}" ]; then
+    delete_status="$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+      -H "Authorization: token ${MIRROR_TOKEN}" \
+      "${MIRROR_API}/repos/${MIRROR_REPOSITORY}/releases/${release_id}/assets/${existing_asset_id}")"
+    if [ "${delete_status}" -lt 200 ] || [ "${delete_status}" -ge 300 ]; then
+      echo "::error::Failed to remove the stale asset ${asset_name} (HTTP ${delete_status}):"
+      exit 1
+    fi
+    echo "Replaced the existing asset ${asset_name}."
+  fi
   asset_status="$(curl -sS -o upload-response.json -w '%{http_code}' -X POST \
     -H "Authorization: token ${MIRROR_TOKEN}" \
     -H "Content-Type: application/octet-stream" \
@@ -79,8 +106,9 @@ for jar in dist/*.jar; do
   echo "ok: ${asset_name}"
 done
 
-if [ "${uploaded}" -lt 3 ]; then
-  echo "::error::Expected to upload 3 jars, uploaded ${uploaded}."
+expected="$(find dist -name '*.jar' | wc -l)"
+if [ "${uploaded}" -ne "${expected}" ]; then
+  echo "::error::Expected to upload ${expected} jars, uploaded ${uploaded}."
   exit 1
 fi
 echo "Mirrored ${uploaded} jars to ${MIRROR_REPOSITORY}."
