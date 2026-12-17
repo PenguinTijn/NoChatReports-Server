@@ -10,6 +10,7 @@ NoChatReports-Server/
 ├─ common/       platform-independent core — built against the PacketEvents 2.x API only
 │   ├─ listener/SafePingListener        adds preventsChatReports (+ enforcesSecureChat) to pings
 │   ├─ listener/SignatureStripListener  signed player chat → unsigned system chat; drops 1.19.x headers
+│   ├─ listener/ChatDecoration          re-applies 1.19.3+ chat decoration (sender names) server-side
 │   ├─ listener/SecureProfileListener   rewrites enforcesSecureChat=false on the join game packet
 │   ├─ StatusJsonPatcher                raw ping JSON mutation (tested)
 │   ├─ MiniConfig / ConfigUtil          flat YAML-ish config parser (tested)
@@ -98,10 +99,13 @@ Rules enforced by build and tests:
 ./gradlew --console=plain test
 ```
 
-21 JUnit tests; all logic that does not need a live server:
+28 JUnit tests; all logic that does not need a live server:
 
 - `StatusJsonPatcherTest` — ping JSON mutation, idempotency, malformed-input passthrough
 - `MiniConfigTest`, `ConfigUtilTest` — flat config parsing, default handling, tolerance
+- `ChatDecorationTest` — 1.19.3+ chat decoration replication (vanilla registry id →
+  decorated type, `<name> message` rendering, literal and bare-content fallbacks);
+  also proves PacketEvents' bundled registry resolves chat types by vanilla wire id
 - `ServerPropertiesFixTest` — `server.properties` patch + one-time backup
 - `HostCommandNamesTest` — velocity host-FQCN assembly + compiled-class relocation scan
   + the immutable adventure copy contract
@@ -239,18 +243,44 @@ Behavior notes:
 
 ## Deploying to the FlareNet cluster
 
+The cluster runs the servers as **StatefulSets** (`flarenet-proxy` ×2, `flarenet-lobby` ×2,
+`flarenet-limbo`, `flarenet-build`, `flarenet-extraction` scaled to 0) in the
+`minecraft` namespace; they all mount the shared `flarenet-template` PVC (host path
+`/mnt/flarenet-template`) and deploy the **universal jar** on both sides.
+At boot, mc-image-helper syncs each pod's `/config` (the template's role dir
+merged with `global`) into the pod's server dir — it **adds and overwrites files
+but never deletes files that left the template**.
+
 ```bash
-# 1. install the freshly built jars into the template
-cp -f server/build/libs/NoChatReports-Bukkit-<v>.jar  /mnt/flarenet-template/global/plugins/
-cp -f velocity/build/libs/…jar /mnt/flarenet-template/proxy/plugins/
+# 1. install the freshly built universal jar into the template and drop the
+#    previous version (a stale jar is synced again on the next boot and makes
+#    the plugin load twice — always remove the old version file)
+rm -f /mnt/flarenet-template/global/plugins/NoChatReports-*.jar \
+      /mnt/flarenet-template/proxy/plugins/NoChatReports-*.jar
+cp -v universal/build/libs/NoChatReports-<v>.jar /mnt/flarenet-template/global/plugins/
+cp -v universal/build/libs/NoChatReports-<v>.jar /mnt/flarenet-template/proxy/plugins/
 
-# 2. restart the services (mc-image-helper copies /config → /server at boot)
-kubectl rollout restart deployment/flarenet-proxy deployment/flarenet-lobby \
-  deployment/flarenet-extraction deployment/flarenet-build -n minecraft
-kubectl rollout status deployment/<name> -n minecraft --timeout=180s
+# 2. restart the services (backends first, proxy last)
+kubectl rollout restart statefulset/flarenet-build statefulset/flarenet-limbo \
+  statefulset/flarenet-lobby statefulset/flarenet-extraction \
+  statefulset/flarenet-proxy -n minecraft
+kubectl rollout status statefulset/<name> -n minecraft --timeout=180s
 
-# 3. verify the pod actually runs the new jar
-kubectl exec -n minecraft <pod> -- sha256sum /server/plugins/NoChatReports-*.jar
+# 3. remove jars that older pods already synced into their server dirs
+#    (the backends keep plugins in /data/plugins, the proxy in /server/plugins)
+for pod in flarenet-build-0 flarenet-limbo-0 flarenet-lobby-0 flarenet-lobby-1; do
+  kubectl exec -n minecraft "$pod" -- \
+    sh -c "ls /data/plugins/NoChatReports-*.jar" || true
+  kubectl exec -n minecraft "$pod" -- \
+    sh -c "rm -f /data/plugins/NoChatReports-0.1.1.jar"* # replace with the old version
+done
+for pod in flarenet-proxy-0 flarenet-proxy-1; do
+  kubectl exec -n minecraft "$pod" -- \
+    sh -c "rm -f /server/plugins/NoChatReports-<old-version>.jar" # see note above
+done
+
+# 4. verify the pod actually runs the new jar
+kubectl exec -n minecraft <pod> -- sha256sum /data/plugins/NoChatReports-*.jar # proxy: /server/plugins
 kubectl logs -n minecraft <pod> --tail=50 | grep -a 'No-Chat-Reports protection is active'
 ```
 
