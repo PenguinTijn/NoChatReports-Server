@@ -54,7 +54,10 @@ The raw JSON must contain `"preventsChatReports": true`. Also confirm:
 1. Join with two vanilla clients (or one vanilla + one NCR client) on a server
    **without** ViaVersion translation ambiguity (same version on both sides).
 2. [ ] Have client A send a chat message.
-3. [ ] Client B sees the message normally, with formatting intact.
+3. [ ] Client B sees the message normally, with formatting — and above all the
+       sender name (`<Name>` prefix) — intact. On 1.19.3+ the relay re-applies
+       chat decoration server-side (the packet alone carries undecorated text);
+       a regression there hides every player's name in chat.
 4. [ ] Server log with `verbose: true` shows `Relayed player chat as an unsigned
        system message`.
 5. [ ] With the No-Chat-Reports **client** installed: hovering the message shows

@@ -31,7 +31,7 @@ This plugin is only required on **one side**. Running it on the backend server(s
 | Option | Default | Effect |
 |---|---|---|
 | `safe-server-ping` | `true` | Adds `preventsChatReports` to the server list ping. |
-| `strip-chat-signatures` | `true` | Relays signed player chat as unsigned system chat (drops headers). |
+| `strip-chat-signatures` | `true` | Relays signed player chat as unsigned system chat (drops headers, re-applies chat decoration so sender names survive the conversion). |
 | `suppress-secure-profile` | `true` | Rewrites the login packet's `enforcesSecureChat` to `false`. |
 | `suppress-verification-toast` | `false` | Prevents vanilla clients' "Chat messages can't be verified" toast (join packet reports `enforcesSecureChat=true`). No-Chat-Reports clients keep showing a Safe/Secure status (verified in practice). Takes precedence over `suppress-secure-profile`. |
 | `fix-server-properties` | `true` | *(server jar only)* patches `enforce-secure-profile=false` into `server.properties` + live reflection fix. |

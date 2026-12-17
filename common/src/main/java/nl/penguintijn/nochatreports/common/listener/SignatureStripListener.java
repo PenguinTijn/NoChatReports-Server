@@ -21,7 +21,10 @@ import nl.penguintijn.nochatreports.common.NcrLog;
  * 1.19.1+) are cancelled and re-sent as unsigned system chat, which is exactly
  * how No-Chat-Reports itself makes chat unreportable. Message text and
  * formatting are preserved; only the proof-of-authority (signature, header
- * chain and prior-message tracking) is dropped. The separate player chat
+ * chain and prior-message tracking) is dropped. On 1.19.3+ the sender name is
+ * re-applied server-side by {@link ChatDecoration}: the {@code Player Chat}
+ * packet carries the undecorated text, so a system message built from it
+ * alone would render with no sender name at all. The separate player chat
  * header packets used on 1.19.1/1.19.2 are cancelled as well.</p>
  */
 public final class SignatureStripListener extends PacketListenerAbstract {
@@ -84,7 +87,10 @@ public final class SignatureStripListener extends PacketListenerAbstract {
     /**
      * Picks the component the client would have rendered: server-modified
      * ("unsigned") content wins, otherwise the plain (already formatted)
-     * chat content is used.
+     * chat content is used. On 1.19.3+ an unmodified message has no rendered
+     * content in the packet at all — only the bare text — so the decoration
+     * (sender name and chat-type formatting) is applied server-side by
+     * {@link ChatDecoration} before the conversion to system chat.
      */
     private static Component renderedContent(ChatMessage message) {
         if (message instanceof ChatMessage_v1_19_1 legacy) {
@@ -93,7 +99,7 @@ public final class SignatureStripListener extends PacketListenerAbstract {
         }
         if (message instanceof ChatMessage_v1_19_3 modern) {
             Optional<Component> unsigned = modern.getUnsignedChatContent();
-            return unsigned.orElseGet(modern::getChatContent);
+            return unsigned.orElseGet(() -> ChatDecoration.render(modern));
         }
         return message.getChatContent();
     }

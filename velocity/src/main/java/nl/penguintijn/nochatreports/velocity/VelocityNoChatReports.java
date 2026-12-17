@@ -26,7 +26,7 @@ import org.slf4j.Logger;
 @Plugin(
         id = "nochatreports",
         name = "NoChatReports",
-        version = "0.1.1",
+        version = "0.1.2",
         description = "Strips chat signatures while relaying and advertises a report-safe server "
                 + "to No-Chat-Reports clients.",
         authors = {"penguintijn"}
@@ -108,7 +108,7 @@ public final class VelocityNoChatReports {
     }
 
     public String version() {
-        return "0.1.1";
+        return "0.1.2";
     }
 
     public ProxyServer proxy() {

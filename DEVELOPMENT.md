@@ -10,6 +10,7 @@ NoChatReports-Server/
 ├─ common/       platform-independent core — built against the PacketEvents 2.x API only
 │   ├─ listener/SafePingListener        adds preventsChatReports (+ enforcesSecureChat) to pings
 │   ├─ listener/SignatureStripListener  signed player chat → unsigned system chat; drops 1.19.x headers
+│   ├─ listener/ChatDecoration          re-applies 1.19.3+ chat decoration (sender names) server-side
 │   ├─ listener/SecureProfileListener   rewrites enforcesSecureChat=false on the join game packet
 │   ├─ StatusJsonPatcher                raw ping JSON mutation (tested)
 │   ├─ MiniConfig / ConfigUtil          flat YAML-ish config parser (tested)
@@ -98,10 +99,13 @@ Rules enforced by build and tests:
 ./gradlew --console=plain test
 ```
 
-21 JUnit tests; all logic that does not need a live server:
+28 JUnit tests; all logic that does not need a live server:
 
 - `StatusJsonPatcherTest` — ping JSON mutation, idempotency, malformed-input passthrough
 - `MiniConfigTest`, `ConfigUtilTest` — flat config parsing, default handling, tolerance
+- `ChatDecorationTest` — 1.19.3+ chat decoration replication (vanilla registry id →
+  decorated type, `<name> message` rendering, literal and bare-content fallbacks);
+  also proves PacketEvents' bundled registry resolves chat types by vanilla wire id
 - `ServerPropertiesFixTest` — `server.properties` patch + one-time backup
 - `HostCommandNamesTest` — velocity host-FQCN assembly + compiled-class relocation scan
   + the immutable adventure copy contract
